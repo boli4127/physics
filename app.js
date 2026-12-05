@@ -80,65 +80,80 @@ headStats();setTimeout(()=>{if(window.fzReal)fzReal.load().then(headStats)},50);
 document.addEventListener('click',()=>setTimeout(headStats,80),true);
 $('hArc').style.transition='stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1) .4s';
 
-/* ---------------- АККАУНТ ЖӘНЕ СИНХРОНДАУ ---------------- */
-let SYNCED=false,DB=null,U=null,UID=null,ADMIN=false,CANEDIT=false,ME=null,lastSent='',writing=false,ACCESS=null,ACC=[],SEC={};
+/* ---------------- SUPABASE: АККАУНТ ЖӘНЕ СИНХРОНДАУ ---------------- */
+const CFG=window.FZ_CFG||{};
+async function rpc(fn,args){
+ const h={'Content-Type':'application/json',apikey:CFG.key};if(/^eyJ/.test(CFG.key||''))h.Authorization='Bearer '+CFG.key;
+ const r=await fetch(String(CFG.url).replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args||{})});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);const e=new Error(m);e.code=m;throw e}
+ return j;
+}
+let SYNCED=false,UID=null,ADMIN=false,SESS=null,lastSent='',writing=false,ACCESS=null,ACC=[],STU=[],SEC={},timersOn=false;
 function snap(){const o={};KEYS.forEach(k=>o[k]=g(k,null));return o}
 function applyRemote(d){KEYS.forEach(k=>{try{if(d[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(d[k]))}catch(e){}})}
 async function push(force){
- if(!DB||!UID||writing)return;
+ if(!SESS||writing)return;
  const o=snap();const s=JSON.stringify(o);if(s===lastSent&&!force)return;
  writing=true;
- try{o.upd=Date.now();o.nick=g('fz-nick','')||'';await DB.doc('students/'+UID).set(o);lastSent=s}
- catch(e){if(e&&e.code==='invalid_argument'){DB=null;note('Нәтижелер тек осы құрылғыда сақталады (бұл бетке жазу рұқсаты жоқ).')}}
+ try{o.upd=Date.now();await rpc('fz_me_save',{t:SESS.token,d:o});lastSent=s}
+ catch(e){if(e.code==='auth'){writing=false;return expired()}}
  writing=false;
 }
-function note(t){if(ADMIN)return;const w=$('who2');if(w)w.textContent=t}
-window.fzAccess=id=>{if(ADMIN||!ACCESS)return true;const r=ACCESS[id];if(!r||r.mode==='all'||!r.mode)return true;if(r.mode==='none')return false;const ac=g('fz-acct',null);return !!((UID&&(r.ids||[]).includes(UID))||(ac&&(r.ids||[]).includes('a:'+ac.login)))};
+function note(t){const w=$('who2');if(!w)return;let n=$('fzNote');if(!n){n=document.createElement('small');n.id='fzNote';n.style.cssText='margin-right:8px;color:var(--mute)';w.prepend(n)}n.textContent=t}
+window.fzAccess=id=>{if(ADMIN||!ACCESS)return true;const r=ACCESS[id];if(!r||r.mode==='all'||!r.mode)return true;if(r.mode==='none')return false;return !!(UID&&(r.ids||[]).includes('a:'+UID))};
+function expired(){SESS=null;ADMIN=false;try{localStorage.removeItem('fz-sess')}catch(e){}refreshAuth()}
+function remount(){headStats();if(!$('mist').hidden&&window.fzReal)fzReal.mist();if(!$('mock').hidden&&$('realBox')&&window.fzReal)fzReal.mount($('realBox'))}
 async function initAccount(){
- if(!window.claude||!claude.use)return;
- let to;const tmo=new Promise(r=>to=setTimeout(()=>r(null),10000));
- [DB,U]=await Promise.all([Promise.race([claude.use('db'),tmo]),Promise.race([claude.use('user'),tmo])]);clearTimeout(to);
- if(!U)return;
- ME=await U.me();UID=ME.id;CANEDIT=await U.canEdit();
-
  document.querySelector('#tabs button[data-t=adm]').addEventListener('click',drawAdm);
- if(DB)DB.collection('accounts').onSnapshot(s=>{ACC=s.docs.map(d=>({login:d.id,...d.data()}));if(ADMIN&&!$('adm').hidden)renderAdm();},()=>{});
- if(!DB||!UID){note('Нәтижелер осы құрылғыда сақталады.');return}
- // рұқсаттар
- DB.doc('config/exams').onSnapshot(s=>{ACCESS=s.exists?(s.data().sets||{}):{};if(!$('mock').hidden&&$('realBox')&&window.fzReal)fzReal.mount($('realBox'));if(ADMIN&&!$('adm').hidden)drawPerms()},()=>{});
- // өз құжатым
- try{
-  const ref=DB.doc('students/'+UID);const s=await ref.get();const owner=g('fz-uid',null);
-  if(s.exists){const d=s.data();
-   if(owner===UID){/* осы құрылғыдағы деректер жаңарақ болса — сақтаймыз */const lm=(g('fz-mocks',[])||[]).length,rm=(d['fz-mocks']||[]).length;if(rm>lm||!localStorage.getItem('fz-stats'))applyRemote(d)}
-   else applyRemote(d);
-  }else if(owner&&owner!==UID){KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
-  localStorage.setItem('fz-uid',JSON.stringify(UID));
-  headStats();if(!$('mist').hidden&&window.fzReal)fzReal.mist();
-  if(!$('mock').hidden&&$('realBox')&&window.fzReal)fzReal.mount($('realBox'));
-  await push(true);
-  SYNCED=true;refreshAuth();
-  note('');
- }catch(e){note('Нәтижелер осы құрылғыда сақталады.')}
- setInterval(()=>push(false),4000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push(false)});
- addEventListener('pagehide',()=>push(false));
+ if(!CFG.url||!CFG.key||/PASTE/.test(CFG.key)){document.body.insertAdjacentHTML('beforeend','<div id="gate"><form><h2>Сайт әлі бапталмаған</h2><p class="mute">config.js файлына Supabase кілтін қойыңыз.</p></form></div>');return}
+ SESS=g('fz-sess',null);
+ if(!SESS){refreshAuth();return}
+ await afterLogin();
+}
+async function afterLogin(){
+ let d=null,off=false;
+ try{d=await rpc('fz_me_get',{t:SESS.token})}catch(e){if(e.code==='auth')return expired();off=true}
+ UID=SESS.login;ADMIN=SESS.role==='admin';
+ const owner=g('fz-uid',null);
+ if(owner!==UID)KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ if(d&&Object.keys(d).length){
+  if(owner===UID){const lm=(g('fz-mocks',[])||[]).length,rm=(d['fz-mocks']||[]).length;if(rm>lm||!localStorage.getItem('fz-stats'))applyRemote(d)}
+  else applyRemote(d);
+ }
+ localStorage.setItem('fz-uid',JSON.stringify(UID));
+ localStorage.setItem('fz-acct',JSON.stringify({login:SESS.login,name:SESS.name,cls:SESS.cls||'',role:SESS.role}));
+ try{const c=await rpc('fz_config_get',{t:SESS.token});ACCESS=(c&&c.sets)||{}}catch(e){ACCESS=ACCESS||{}}
+ refreshAuth();remount();
+ if(off)note('Интернет жоқ: нәтижелер кейін сақталады.');
+ await push(true);SYNCED=true;
+ if(!timersOn){timersOn=true;
+  setInterval(()=>push(false),5000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push(false)});
+  addEventListener('pagehide',()=>push(false));
+  setInterval(()=>{if(ADMIN&&!$('adm').hidden&&admView==='stu')loadAdm()},30000);
+ }
 }
 setTimeout(initAccount,0);
 
 /* ---------------- ӘКІМШІ ПАНЕЛІ ---------------- */
-let STU=[],unsubS=null,sel=null,admView='stu';
-async function names(ids){const out={};if(!U||!ids.length)return out;try{Object.assign(out,await U.profiles(ids))}catch(e){}return out}
+let sel=null,admView='stu',admErr='';
+async function loadAdm(){
+ try{const t=SESS.token;const [s,a,c]=await Promise.all([rpc('fz_adm_students',{t}),rpc('fz_adm_accounts',{t}),rpc('fz_config_get',{t})]);
+  STU=(s||[]).map(x=>({id:x.login,d:x.data||{}}));ACC=(a||[]).map(x=>({login:x.login,name:x.name,cls:x.cls,created:x.created}));SEC={};(a||[]).forEach(x=>SEC[x.login]=x.pw);ACCESS=(c&&c.sets)||{};admErr=''}
+ catch(e){if(e.code==='auth')return expired();admErr='Байланыс жоқ, деректер жаңартылмады.'}
+ if(!$('adm').hidden)renderAdm();
+}
+async function names(ids){return {}}
 function bestOf(d){let b=null;(d['fz-mocks']||[]).forEach(h=>{const v=scaled(h);if(b===null||v>b)b=v});return b}
 function ago(t){if(!t)return '—';const m=Math.round((Date.now()-t)/60000);if(m<1)return 'қазір';if(m<60)return m+' мин бұрын';const h=Math.round(m/60);if(h<24)return h+' сағ бұрын';return Math.round(h/24)+' күн бұрын'}
 function drawAdm(){
  const el=$('adm');
- if(!DB){el.innerHTML='<div class="card"><h2 style="margin-top:0">Басқару</h2><p>Дерекқор қолжетімсіз. Бетті claude.ai ішінде, аккаунтыңызбен кіріп ашыңыз.</p></div>';return}
+ if(!ADMIN){el.innerHTML='';return}
  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Басқару панелі</h2><div class="seg"><button data-v="stu" class="${admView==='stu'?'on':''}">Оқушылар</button><button data-v="acc" class="${admView==='acc'?'on':''}">Аккаунттар</button><button data-v="perm" class="${admView==='perm'?'on':''}">Сынақ рұқсаттары</button></div></div>
-<p class="mute" style="margin:8px 0 0">Оқушылар өз логинімен кіргенде тізімге өзі қосылады. Бетті оларға <b>Contributor</b> деңгейімен бөлісуді ұмытпаңыз.</p></div><div id="admBody"></div>`;
+<p class="mute" style="margin:8px 0 0">«Аккаунттар» бөлімінде оқушыларға логин ашыңыз. Олар сайтқа тек сол логин мен құпиясөз арқылы кіреді, ал нәтижелері осында көрінеді.${admErr?'<br><b style="color:var(--bad)">'+esc(admErr)+'</b>':''}</p></div><div id="admBody"></div>`;
  el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{admView=b.dataset.v;sel=null;drawAdm()});
- if(!unsubS)unsubS=DB.collection('students').onSnapshot(s=>{STU=s.docs.map(d=>({id:d.id,d:d.data()}));if(!$('adm').hidden)renderAdm()},()=>{});
- renderAdm();
+ renderAdm();loadAdm();
 }
 function renderAdm(){if(admView==='perm')return drawPerms();if(admView==='acc')return drawAcc();if(sel)return drawStudent(sel);drawStudents()}
 async function drawStudents(){
@@ -172,7 +187,7 @@ let permBusy=false;
 async function savePerm(id,val){
  if(permBusy)return;permBusy=true;
  const sets=Object.assign({},ACCESS||{});sets[id]=val;ACCESS=sets;drawPerms();
- try{await DB.doc('config/exams').set({sets})}catch(e){alertBox('Сақтау мүмкін болмады: '+(e&&e.code||''))}
+ try{await rpc('fz_adm_config_set',{t:SESS.token,d:{sets}})}catch(e){alertBox('Сақтау мүмкін болмады: '+(e&&e.code||''))}
  permBusy=false;
 }
 function alertBox(t){const b=$('admBody');if(b){const d=document.createElement('p');d.className='mute';d.textContent=t;b.prepend(d)}}
@@ -191,7 +206,7 @@ ${m==='some'?`<div class="who2">${PEOPLE.length?PEOPLE.map(x=>{const on=(r.ids||
   row.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>savePerm(id,{mode:b.dataset.m,ids:r.ids||[]}));
   row.querySelectorAll('.chip[data-u]').forEach(c=>c.onclick=()=>{const ids=new Set(r.ids||[]);ids.has(c.dataset.u)?ids.delete(c.dataset.u):ids.add(c.dataset.u);savePerm(id,{mode:'some',ids:[...ids]})});
  });
- const bulk=mode=>{if(permBusy)return;const o={};sets.forEach(s=>o[s.id]={mode,ids:(A[s.id]||{}).ids||[]});permBusy=true;ACCESS=o;drawPerms();DB.doc('config/exams').set({sets:o}).catch(()=>{}).finally(()=>permBusy=false)};
+ const bulk=mode=>{if(permBusy)return;const o={};sets.forEach(s=>o[s.id]={mode,ids:(A[s.id]||{}).ids||[]});permBusy=true;ACCESS=o;drawPerms();rpc('fz_adm_config_set',{t:SESS.token,d:{sets:o}}).catch(()=>{}).finally(()=>permBusy=false)};
  $('pAllOpen').onclick=()=>bulk('all');$('pAllClose').onclick=()=>bulk('none');
 }
 
@@ -201,11 +216,10 @@ const TR={'а':'a','ә':'a','б':'b','в':'v','г':'g','ғ':'g','д':'d','е':'e
 function translit(n){return [...n.toLowerCase()].map(c=>TR[c]!==undefined?TR[c]:/[a-z0-9]/.test(c)?c:c===' '?'.':'').join('').replace(/\.+/g,'.').replace(/^\.|\.$/g,'').slice(0,18)||'oqushy'}
 function genPw(){const a='abcdefghjkmnpqrstuvwxyz23456789';const r=crypto.getRandomValues(new Uint32Array(7));return [...r].map(x=>a[x%a.length]).join('')}
 function credText(a){return `physics50/50\n\nАты-жөні: ${a.name}\nЛогин: ${a.login}\nҚұпиясөз: ${a.pw||'(белгісіз)'}\n\nСайтты ашып, «Кіру» терезесіне осы логин мен құпиясөзді енгізіңіз.`}
-async function loadSecrets(){if(!DB||!ADMIN)return;try{const s=await DB.collection('accsec').get();SEC={};s.docs.forEach(d=>SEC[d.id]=d.data().pw)}catch(e){}}
+async function loadSecrets(){}
 let accMsg='',accSel=new Set();
 async function drawAcc(){
  const box=$('admBody');if(!box||admView!=='acc')return;
- if(!Object.keys(SEC).length&&ACC.length)await loadSecrets();
  const list=ACC.slice().sort((a,b)=>(b.created||0)-(a.created||0));
  const bound={};STU.forEach(x=>{const ac=x.d['fz-acct'];if(ac)bound[ac.login]=x});
  box.innerHTML=`<div class="card"><h2 style="margin-top:0">Жаңа аккаунт ашу</h2>
@@ -225,8 +239,8 @@ ${list.length?list.map(a=>`<div class="acc" data-l="${esc(a.login)}"><input type
  box.querySelectorAll('.acc .chip').forEach(b=>b.onclick=async()=>{const l=b.closest('.acc').dataset.l;const a=ACC.find(x=>x.login===l);if(!a)return;const full={...a,pw:SEC[l]};
   if(b.dataset.a==='copy')copy(credText(full));
   else if(b.dataset.a==='file')savePdf(`${a.name} · кіру коды.pdf`,[full],a.cls||'',true);
-  else if(b.dataset.a==='reset'){const pw=genPw();await DB.doc('accsec/'+l).set({pw});await DB.doc('accounts/'+l).set({...strip(a),hash:await sha(l+':'+pw)});SEC[l]=pw;accMsg=a.name+' үшін жаңа құпиясөз: '+pw;drawAcc()}
-  else if(b.dataset.a==='del'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Растау: жою';return}await DB.doc('accounts/'+l).delete();await DB.doc('accsec/'+l).delete();delete SEC[l];accSel.delete(l);accMsg=a.name+' аккаунты жойылды.';drawAcc()}
+  else if(b.dataset.a==='reset'){const pw=genPw();try{await rpc('fz_adm_reset',{t:SESS.token,l,p:pw})}catch(e){accMsg='Қате: сақталмады';return drawAcc()}SEC[l]=pw;accMsg=a.name+' үшін жаңа құпиясөз: '+pw;drawAcc()}
+  else if(b.dataset.a==='del'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Растау: жою';return}try{await rpc('fz_adm_delete',{t:SESS.token,l})}catch(e){accMsg='Қате: жойылмады';return drawAcc()}ACC=ACC.filter(x=>x.login!==l);STU=STU.filter(x=>x.id!==l);delete SEC[l];accSel.delete(l);accMsg=a.name+' аккаунты жойылды.';drawAcc()}
  });
 }
 function strip(a){const o={...a};delete o.login;return o}
@@ -237,51 +251,50 @@ async function makeAcc(){
  const taken=new Set(ACC.map(a=>a.login));const made=[];
  for(const nm of names){let base=translit(nm),l;do{l=base+(10+Math.floor(Math.random()*90))}while(taken.has(l));taken.add(l);
   const pw=genPw();
-  try{await DB.doc('accsec/'+l).set({pw});await DB.doc('accounts/'+l).set({name:nm,cls,created:Date.now(),hash:await sha(l+':'+pw)});SEC[l]=pw;made.push(l)}catch(e){accMsg='Қате: '+(e&&e.code||'сақталмады');break}}
+  try{await rpc('fz_adm_create',{t:SESS.token,l,n:nm,c:cls,p:pw});ACC.push({login:l,name:nm,cls,created:Date.now()});SEC[l]=pw;made.push(l)}catch(e){accMsg='Қате: '+(e&&e.code==='login_taken'?'логин бос емес, қайталап көріңіз':'сақталмады');break}}
  if(made.length){accMsg=made.length+' аккаунт ашылды. Төмендегі «Файлмен жүктеу» немесе «Көшіру» арқылы оқушыларға жіберіңіз.';accSel=new Set(made)}
  drawAcc();
 }
 async function copy(t){const n=$('accNote');try{await navigator.clipboard.writeText(t);if(n)n.textContent='Көшірілді! Енді WhatsApp не Telegram-ға қойып жіберіңіз.'}catch(e){if(n)n.textContent='Көшіру мүмкін болмады. Файлмен жүктеуді қолданыңыз.'}}
-async function saveFile(name,text){const n=$('accNote');let d=null;try{d=await claude.use('downloads')}catch(e){}
- if(!d){if(n)n.textContent='Бұл жерде файл жүктеу қолжетімсіз, «Көшіру» батырмасын қолданыңыз.';return}
- try{await d.save({filename:name,data:text});if(n)n.textContent='Файл сақталды.'}catch(e){if(n)n.textContent=e&&e.code==='declined'?'Файл сақталмады.':'Файл жүктеу мүмкін болмады, «Көшіру» батырмасын қолданыңыз.'}}
+async function saveFile(name,text){download(name,text,'text/plain;charset=utf-8');const n=$('accNote');if(n)n.textContent='Файл жүктелді.'}
 
 /* ---------------- КІРУ / ШЫҒУ ---------------- */
 function refreshAuth(){
- if(!DB)return;
- const ac=g('fz-acct',null);ADMIN=!!(CANEDIT&&ac&&ac.role==='admin');
  const tb=document.querySelector('#tabs button[data-t=adm]');tb.hidden=!ADMIN;
  if(!ADMIN&&!$('adm').hidden)document.querySelector('#tabs button[data-t=prac]').click();
- const w=$('who2');w.innerHTML='';const btn=document.createElement('button');
- if(ac){$('hello').innerHTML='Сәлем, <b></b>!';$('hello').querySelector('b').textContent=ac.name||ac.login;
-  btn.textContent='Шығу';btn.onclick=logout}
- else{$('hello').textContent='Сәлем!';btn.textContent='Кіру';btn.onclick=gate;gate()}
- w.appendChild(btn);
- if(!$('mock').hidden&&$('realBox')&&window.fzReal)fzReal.mount($('realBox'));
+ const w=$('who2');w.innerHTML='';
+ if(SESS){$('hello').innerHTML='Сәлем, <b></b>!';$('hello').querySelector('b').textContent=SESS.name||SESS.login;
+  const btn=document.createElement('button');btn.textContent='Шығу';btn.onclick=logout;w.appendChild(btn)}
+ else{$('hello').textContent='Сәлем!';gate()}
 }
-async function logout(){try{localStorage.removeItem('fz-acct')}catch(e){}await push(true);refreshAuth()}
-async function adminCred(){if(!CANEDIT)return null;try{const s=await DB.doc('accsec/__admin').get();return s.exists?s.data():null}catch(e){return null}}
+async function logout(){
+ await push(true);try{await rpc('fz_logout',{t:SESS.token})}catch(e){}
+ ['fz-sess','fz-uid',...KEYS].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ location.reload();
+}
 async function gate(){
  if($('gate'))return;
  const d=document.createElement('div');d.id='gate';document.body.appendChild(d);document.body.style.overflow='hidden';
- const cred=await adminCred();const setup=CANEDIT&&!cred;
- d.innerHTML=`<form id="gForm" autocomplete="on"><h2>${setup?'Әкімші аккаунтын жасау':'Кіру'}</h2><p class="mute" style="margin:0">${setup?'Сайтты басқару үшін өзіңізге логин мен құпиясөз ойлап табыңыз. Кейін әр кірген сайын соларды енгізесіз.':'Логин мен құпиясөзді енгізіңіз.'}</p>
-<label>Логин<input id="gUser" name="username" autocomplete="username" required autocapitalize="off"></label>
+ d.innerHTML='<form><h2>Кіру</h2><p class="mute">Жүктеліп жатыр…</p></form>';
+ let setup=false;try{setup=!(await rpc('fz_admin_exists'))}catch(e){}
+ d.innerHTML=`<form id="gForm" autocomplete="on"><h2>${setup?'Әкімші аккаунтын жасау':'physics50/50 · Кіру'}</h2><p class="mute" style="margin:0">${setup?'Сайтты басқару үшін өзіңізге логин мен құпиясөз ойлап табыңыз. Кейін әр кірген сайын соларды енгізесіз.':'Мұғалім берген логин мен құпиясөзді енгізіңіз.'}</p>
+<label>Логин<input id="gUser" name="username" autocomplete="username" required autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <label>Құпиясөз<input id="gPass" name="password" type="password" autocomplete="${setup?'new-password':'current-password'}" required minlength="${setup?6:1}"></label>
 ${setup?'<label>Құпиясөзді қайталаңыз<input id="gPass2" type="password" autocomplete="new-password" required></label>':''}
 <p id="gErr" role="alert"></p><button class="btn main" type="submit">${setup?'Жасау және кіру':'Кіру'}</button></form>`;
- const done=async ac=>{localStorage.setItem('fz-acct',JSON.stringify(ac));d.remove();document.body.style.overflow='';await push(true);refreshAuth();headStats()};
  $('gForm').onsubmit=async e=>{e.preventDefault();const l=$('gUser').value.trim().toLowerCase(),p=$('gPass').value;const err=t=>{$('gErr').textContent=t;$('gPass').value=''};
-  if(setup){if(p!==$('gPass2').value)return err('Құпиясөздер сәйкес емес.');if(ACC.some(a=>a.login===l))return err('Бұл логин оқушыда бар, басқасын таңдаңыз.');
-   try{await DB.doc('accsec/__admin').set({login:l,hash:await sha(l+':'+p)})}catch(x){return err('Сақтау мүмкін болмады.')}
-   return done({login:l,name:ME&&ME.name||'Мұғалім',role:'admin'})}
-  const h=await sha(l+':'+p);
-  if(cred&&cred.login===l&&cred.hash===h)return done({login:l,name:ME&&ME.name||'Мұғалім',role:'admin'});
-  const a=ACC.find(x=>x.login===l);
-  if(!a||a.hash!==h)return err('Логин немесе құпиясөз қате.');
-  done({login:l,name:a.name,role:'student'})};
+  const btn=$('gForm').querySelector('button[type=submit]');btn.disabled=true;
+  let r=null;
+  try{
+   if(setup){if(p!==$('gPass2').value){btn.disabled=false;return err('Құпиясөздер сәйкес емес.')}r=await rpc('fz_admin_setup',{l,p})}
+   else r=await rpc('fz_login',{l,p});
+  }catch(x){btn.disabled=false;return err(x.code==='login_taken'?'Бұл логин бос емес, басқасын таңдаңыз.':x.code==='too_short'?'Құпиясөз кемінде 6 таңба болсын.':x.code==='admin_exists'?'Әкімші бұрын жасалған. Бетті жаңартыңыз.':'Байланыс жоқ. Қайталап көріңіз.')}
+  btn.disabled=false;
+  if(!r)return err('Логин немесе құпиясөз қате.');
+  SESS=r;localStorage.setItem('fz-sess',JSON.stringify(r));d.remove();document.body.style.overflow='';await afterLogin()};
  setTimeout(()=>{const u=$('gUser');if(u)u.focus()},100);
 }
+function download(name,data,type){const b=new Blob([data],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 
 /* ---------------- PDF карточкалар ---------------- */
 
@@ -313,9 +326,7 @@ async function savePdf(name,list,cls,single){
    c.fillStyle='#9a9caa';c.font='400 18px "PT Sans", sans-serif';c.fillText(`${p/per+1}/${Math.ceil(list.length/per)}`,1240-M-40,1754-40);
    pages.push(cv)}}
  const pdf=buildPdf(pages.map(cv=>atob(cv.toDataURL('image/jpeg',0.92).split(',')[1])));
- let d=null;try{d=await claude.use('downloads')}catch(e){}
- if(!d){if(n)n.textContent='Бұл жерде файл жүктеу қолжетімсіз, «Көшіру» батырмасын қолданыңыз.';return}
- try{await d.save({filename:name,data:pdf});if(n)n.textContent='PDF сақталды. Енді WhatsApp арқылы жібере аласыз.'}catch(e){if(n)n.textContent=e&&e.code==='declined'?'Файл сақталмады.':'Файл жүктеу мүмкін болмады, «Көшіру» батырмасын қолданыңыз.'}
+ download(name,pdf,'application/pdf');if(n)n.textContent='PDF жүктелді. Енді WhatsApp арқылы жібере аласыз.'
 }
 function buildPdf(jpgs){
  const parts=[],offs=[];let len=0;const enc=new TextEncoder();
