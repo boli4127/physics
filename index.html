@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>physics50/50</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=PT+Sans:wght@400;700&family=PT+Sans+Caption:wght@700&family=PT+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly coach, exam-serious, short verdicts
+   IDEA: a white physics lab — clean paper, an orbiting atom, the 50-point scale as the goal
+   PICTURE: 50 particles fly in and lock onto a ring on entry; the header atom orbits your best score
+   COLOUR and TYPE: white field, ink black, electric blue, coral and sun-yellow sparks; Montserrat titles, PT Sans body
+   LAYOUT: white header with ring + stats, sticky black/white pill tabs, one column ≤900px */
+:root{color-scheme:light;
+--bg:#ffffff;--paper:#ffffff;--grid:#f2f4f9;--ink:#0b0b12;--mute:#6b7083;--blue:#2f5bff;--cobalt:#2f5bff;--sun:#ffc83d;--mint:#18c29c;
+--amber:#ff5c39;--line:#e8e9ef;--shadow:0 1px 2px rgba(11,11,18,.04),0 8px 24px -12px rgba(11,11,18,.12);
+--ok:#0e9f5f;--okbg:#e6f8ef;--bad:#e5412f;--badbg:#fdecea}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:#fff;color:var(--ink);padding:16px max(4vw,16px) 18px;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 260px at 85% 10%,rgba(47,91,255,.10),transparent 70%),radial-gradient(380px 200px at 10% 110%,rgba(255,200,61,.16),transparent 70%);pointer-events:none}
+.hwrap{max-width:900px;margin:0 auto;position:relative}
+.who{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:4px}
+.who b{color:var(--ink)}
+.who button{font:inherit;font-size:13px;background:var(--grid);color:var(--ink);border:0;border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer}
+.htop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+h1{font:800 clamp(34px,7.5vw,56px)/1 Montserrat,"PT Sans Caption",sans-serif;margin:6px 0 10px;letter-spacing:-.02em;text-wrap:balance}
+header p{margin:0;color:var(--mute);font-size:15px}
+.hatom{width:clamp(130px,30vw,190px);aspect-ratio:1;position:relative;flex:none}
+.hatom svg{width:100%;height:100%;overflow:visible}
+.hatom .v{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.hatom .v b{font:800 clamp(30px,7vw,44px) Montserrat,sans-serif;letter-spacing:-.03em}
+.hatom .v small{font-size:12px;color:var(--mute);margin-top:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.hstats div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hstats div::after{content:"";position:absolute;right:-14px;top:-14px;width:44px;height:44px;border-radius:50%;background:var(--c);opacity:.16}
+.hstats b{display:block;font:800 24px/1.1 Montserrat,sans-serif;color:var(--c)}
+.hstats span{font-size:13px;color:var(--mute)}
+.tabbar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;gap:6px;max-width:900px;margin:0 auto;padding:8px max(3vw,12px);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{font:inherit;font-size:15px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer;min-height:42px;white-space:nowrap;flex:none;transition:transform .15s}
+nav button:hover{transform:translateY(-1px)}
+nav button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+nav button .dot{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--amber);color:#fff;font-size:12px;font-weight:700;margin-left:6px;padding:0 5px}
+nav button[data-t=adm]{border-color:var(--blue);color:var(--blue)}nav button[data-t=adm].on{background:var(--blue);color:#fff}
+#resumeBar{max-width:900px;margin:12px auto 0;padding:0 max(3vw,12px)}
+#resumeBar div{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff8e1;border:1.5px solid var(--sun);border-radius:16px;padding:10px 14px}
+main{max-width:900px;margin:0 auto;padding:16px max(3vw,12px) 48px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:12px;box-shadow:var(--shadow)}
+h2{font-family:Montserrat,"PT Sans Caption",sans-serif!important;letter-spacing:-.01em}
+#intro{position:fixed;inset:0;z-index:60;background:#fff;display:grid;place-items:center;cursor:pointer;overflow:hidden;transition:opacity .45s,visibility .45s}
+#intro.out{opacity:0;visibility:hidden}
+#intro .stage{position:relative;width:min(80vw,340px);aspect-ratio:1}
+#intro .ring{position:absolute;inset:0}
+#intro .ring svg{width:100%;height:100%}
+#intro .p{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;will-change:transform}
+#intro .chip{position:absolute;left:50%;top:50%;font:700 15px "PT Mono",monospace;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap;will-change:transform;box-shadow:var(--shadow)}
+#intro .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+#intro .num b{font:800 clamp(80px,26vw,124px) Montserrat,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;display:block}
+#intro .num small{font-size:15px;color:var(--mute);margin-top:6px}
+#intro .cap{position:absolute;left:0;right:0;bottom:-96px;text-align:center}
+#intro .cap h2{font:800 clamp(26px,7vw,36px)/1.1 Montserrat,sans-serif;margin:0;letter-spacing:-.02em}
+#intro .cap h2 span{display:inline-block;opacity:0;transform:translateY(22px)}
+#intro .cap p{margin:6px 0 0;color:var(--mute);opacity:0}
+#intro .skip{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:13px;color:var(--mute)}
+.adm-t{width:100%;border-collapse:collapse;font-size:15px}
+.adm-t th{font-size:13px;color:var(--mute);font-weight:400;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.adm-t td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.adm-t tr.cl{cursor:pointer}.adm-t tr.cl:hover td{background:var(--grid)}
+.adm-t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;margin-right:8px;vertical-align:middle;overflow:hidden}
+.av img{width:100%;height:100%}
+.live{display:inline-block;font-size:12px;background:#fff3cd;color:#8a5a00;border-radius:999px;padding:2px 8px;margin-left:6px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink);min-height:34px}
+.seg button.on{background:var(--ink);color:#fff}
+.perm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.perm .who2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.sub{display:flex;gap:6px;margin-top:4px}
+.acc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.acc .cred{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:"PT Mono",monospace;font-size:15px}
+.acc .cred span{white-space:nowrap}.acc .acts{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+@media(max-width:600px){.hstats{grid-template-columns:repeat(2,minmax(0,1fr))}.htop{grid-template-columns:minmax(0,1fr) auto}.perm{grid-template-columns:minmax(0,1fr)}.adm-t .hm{display:none}}
+.plain{background-image:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,button,input{font:inherit;font-size:16px}
+select{padding:9px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);min-height:44px;flex:1 1 200px}
+.btn{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:9px 16px;min-height:44px;cursor:pointer}
+.btn.main{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}.btn.main:hover{background:var(--blue);border-color:var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--grid);color:var(--mute);margin-right:6px}
+.tag.l{background:var(--amber);color:#2a1b00;font-weight:700}
+.q{font-size:clamp(18px,3.6vw,21px);font-weight:700;line-height:1.38;margin:10px 0 14px}
+.ctx{font-size:16px;background:var(--bg);border-left:4px solid var(--amber);padding:10px 12px;border-radius:8px;margin:8px 0 4px}
+.opts{display:grid;gap:9px}
+.opt{text-align:left;padding:12px 14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;line-height:1.35}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--grid);display:grid;place-items:center;font-size:14px}
+.opt.sel{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok b{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad b{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+select.ok{border-color:var(--ok);background:var(--okbg)}select.bad{border-color:var(--bad);background:var(--badbg)}
+.hint{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:16px}
+.hint i{font-style:normal;color:var(--amber);font-weight:700;margin-right:6px}
+.sol{margin-top:12px;padding:12px;border-radius:12px;border:1.5px dashed var(--line);font-family:"PT Mono",monospace;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.verdict{margin-top:12px;font-weight:700}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.match{display:grid;gap:8px}
+.match .mr{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center}
+.rights{margin:10px 0 0;padding-left:0;list-style:none;display:grid;gap:6px}
+.nav40{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:10px}
+.nav40 button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:14px;cursor:pointer;padding:0}
+.nav40 button.done{background:var(--grid)}.nav40 button.cur{outline:2px solid var(--blue)}
+.nav40 button.r-ok{background:var(--okbg);border-color:var(--ok)}.nav40 button.r-bad{background:var(--badbg);border-color:var(--bad)}.nav40 button.r-half{background:light-dark(#fff3d6,#3a2c0a);border-color:var(--amber)}
+.big{font:700 clamp(44px,9vw,64px)/1 "PT Sans Caption",sans-serif;color:var(--blue)}
+.bars{display:grid;gap:7px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px}
+.bar .tr{height:10px;border-radius:6px;background:var(--grid);overflow:hidden;margin-top:3px}.bar .tr i{display:block;height:100%;background:var(--blue)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.fgrid div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
+.fgrid h3{margin:0 0 6px;font-size:16px;color:var(--blue)}
+.fgrid code{display:block;font-family:"PT Mono",monospace;font-size:15px;padding:2px 0}
+h2{font:700 22px/1.2 "PT Sans Caption",sans-serif;margin:18px 0 6px}
+.mute{color:var(--mute);font-size:14px}
+ol.steps{padding-left:22px;margin:8px 0}ol.steps li{margin:6px 0}
+.timer{font-family:"PT Mono",monospace;font-size:15px;color:var(--mute)}
+@media(max-width:600px){.nav40{grid-template-columns:repeat(8,minmax(0,1fr))}.match .mr{grid-template-columns:minmax(0,1fr) 92px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}
+#gate form{width:min(400px,100%);background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;display:grid;gap:12px}
+#gate h2{margin:0}#gate label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+#gate input{padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+#gate input:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+#gErr{color:var(--bad);font-size:15px;min-height:1.2em;margin:0}
+body.locked{overflow:hidden}
+#gate[hidden]{display:none}
+
+#modal{position:fixed;inset:0;z-index:30;background:rgba(8,15,35,.55);display:grid;place-items:center;padding:12px}
+#modal[hidden]{display:none}
+.mbox{width:min(620px,100%);max-height:min(86vh,900px);overflow:auto;background:var(--paper);border-radius:20px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mhead{position:sticky;top:0;background:var(--blue);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mhead h3{margin:0;font:700 19px/1.2 "PT Sans Caption",sans-serif}
+.mhead button{font:inherit;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;min-width:44px;min-height:40px;cursor:pointer;font-size:18px}
+#mBody{padding:14px 16px 18px}
+.ftab{width:100%;border-collapse:collapse}
+.ftab td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ftab td:first-child{font-family:"PT Mono",monospace;font-size:16px;color:var(--blue);white-space:nowrap}
+.ftab td:last-child{color:var(--mute);font-size:14px;white-space:nowrap;text-align:right}
+@media(max-width:600px){.ftab td:first-child{white-space:normal}.ftab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line)}.ftab td{border:0;padding:4px 4px}.ftab td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:15px}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
+.tbtn{text-align:left;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:56px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tbtn small{color:var(--mute);font-size:13px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:38px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.gmodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.gmode{font:inherit;text-align:left;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.gmode b{display:block;font-size:16px}.gmode span{font-size:13px;color:var(--mute)}
+.gmode.on{border-color:var(--amber);box-shadow:inset 0 0 0 2px var(--amber)}
+.mono{font-family:"PT Mono",monospace}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pairs .col{display:grid;gap:8px;align-content:start}
+.pc{font:inherit;font-size:15px;text-align:left;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:48px;line-height:1.3}
+.pc.sel{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.pc.done{background:var(--okbg);border-color:var(--ok);opacity:.6;cursor:default}
+.pc.err{border-color:var(--bad);background:var(--badbg)}
+.gstat{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.gstat b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="intro" role="presentation"><div class="stage"><div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#f0f1f6" stroke-width="3"/><circle id="iArc" cx="100" cy="100" r="88" fill="none" stroke="#2f5bff" stroke-width="3" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="552.9" transform="rotate(-90 100 100)"/></svg></div><div class="num"><b id="iNum">0</b><small>/ 50 балл</small></div><div class="cap"><h2 id="iTitle">physics50/50</h2><p id="iSub">Мақсат — 50 балл. Бастайық!</p></div></div><div class="skip">Өткізу үшін экранды басыңыз</div></div>
+<header><div class="hwrap">
+<div class="who"><span id="hello">Сәлем!</span><span id="who2"></span></div>
+<div class="htop"><div><h1>physics50/50</h1><p>7–11 сынып · 36 нағыз нұсқа · 40 тапсырмалық сынақ</p></div>
+<div class="hatom" aria-label="Ең жақсы нәтиже, 50 баллдан"><svg viewBox="0 0 200 200"><g transform="rotate(0 100 100)"><ellipse cx="100" cy="100" rx="96" ry="34" fill="none" stroke="#e3e7f5" stroke-width="1.5"/><circle r="6" fill="#ff5c39"><animateMotion dur="6s" repeatCount="indefinite" path="M4,100 a96,34 0 1,0 192,0 a96,34 0 1,0 -192,0"/></circle></g><g transform="rotate(60 100 100)"><ellipse cx="100" cy="100" rx="96" ry="34" fill="none" stroke="#e3e7f5" stroke-width="1.5"/><circle r="5" fill="#ffc83d"><animateMotion dur="8s" repeatCount="indefinite" path="M4,100 a96,34 0 1,0 192,0 a96,34 0 1,0 -192,0"/></circle></g><g transform="rotate(-60 100 100)"><ellipse cx="100" cy="100" rx="96" ry="34" fill="none" stroke="#e3e7f5" stroke-width="1.5"/><circle r="5" fill="#18c29c"><animateMotion dur="10s" repeatCount="indefinite" path="M4,100 a96,34 0 1,0 192,0 a96,34 0 1,0 -192,0"/></circle></g><circle cx="100" cy="100" r="58" fill="#fff"/><circle cx="100" cy="100" r="54" fill="none" stroke="#f0f1f6" stroke-width="9"/><circle id="hArc" cx="100" cy="100" r="54" fill="none" stroke="#2f5bff" stroke-width="9" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3" transform="rotate(-90 100 100)"/></svg><div class="v"><b id="hBest">—</b><small>/ 50</small></div></div></div>
+<div class="hstats"><div style="--c:#2f5bff"><b id="hTests">0</b><span>тапсырылған сынақ</span></div><div style="--c:#ff5c39"><b id="hMist">0</b><span>қателер дәптерінде</span></div><div style="--c:#18c29c"><b id="hAcc">—</b><span>жаттығудағы дәлдік</span></div><div style="--c:#e0a100"><b id="hLast">—</b><span>соңғы сынақ</span></div></div>
+</div></header>
+<div class="tabbar"><nav id="tabs"><button data-t="prac" class="on">Жаттығу</button><button data-t="mock">Сынақ ҰБТ</button><button data-t="mist">Қателерім</button><button data-t="form">Формулалар</button><button data-t="game">Формула ойындары</button><button data-t="plan">Әдіс және нәтиже</button><button data-t="adm" hidden>Басқару</button></nav></div>
+<div id="resumeBar" hidden></div>
+<main>
+<section id="prac"></section>
+<section id="mock" hidden></section>
+<section id="real" hidden></section>
+<section id="mist" hidden></section>
+<section id="form" hidden></section>
+<section id="game" hidden></section>
+<section id="plan" hidden></section>
+<section id="adm" hidden></section>
+<p class="mute" style="margin-top:28px">Есептерде g = 10 м/с² деп алынады.</p>
+</main>
+<div id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mhead"><h3 id="mTitle"></h3><button id="mClose" aria-label="Жабу">✕</button></div><div id="mBody"></div></div></div>
+<script>
+// ҰБТ физика: тапсырмалар банкі (генераторлар + тұрақты сұрақтар)
+const TOPICS=["Кинематика","Динамика","Статика","Сақталу заңдары","Сұйықтар мен газдар механикасы","МКТ негіздері","Газ заңдары","Термодинамика негіздері","Сұйықтар мен қатты денелер","Электростатика","Тұрақты ток","Әр түрлі ортадағы ток","Магнит өрісі","Электромагниттік индукция","Механикалық тербелістер мен толқындар","Электромагниттік тербелістер мен толқындар","Геометриялық оптика","Толқындық оптика","Салыстырмалылық теориясы","Кванттық физика","Атом және ядро физикасы","Нанотехнология","Астрономия және космология"];
+
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const SUB={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};function sub(n){return String(n).split('').map(c=>SUB[c]||c).join('')}
+function sup(n){return String(n).split('').map(c=>SUP[c]||c).join('')}
+function round(x,d){const p=Math.pow(10,d);return Math.round(x*p)/p}
+function fmt(x){
+  if(!isFinite(x))return '—';
+  const ax=Math.abs(x);
+  if(ax!==0&&(ax>=1e6||ax<1e-3)){let e=Math.floor(Math.log10(ax));let m=round(x/Math.pow(10,e),2);if(Math.abs(m)>=10){m=round(m/10,2);e++}
+    return (m===1?'':String(m).replace('.',',')+'·')+'10'+sup(e)}
+  let r=ax>=100?round(x,1):ax>=1?round(x,2):round(x,3);
+  return String(r).replace('.',',');
+}
+function mkR(seed){let s=seed>>>0||1;const f=()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296};
+  return {f, i:(a,b)=>a+Math.floor(f()*(b-a+1)), p:a=>a[Math.floor(f()*a.length)]}}
+// сандық жауап: дұрыс + қате нұсқалар, бірдейлерін алып тастап, жетпесе толықтырады
+function num(ans,wr,unit){
+  const u=unit?(unit==='°'||unit==='%'?unit:' '+unit):'';const a=fmt(ans)+u;const out=[];
+  const fb=[ans*2,ans/2,ans*10,ans/10,ans*1.5,ans*3,ans/3,ans*4];
+  for(const w of wr.concat(fb)){if(!(w>0)||!isFinite(w))continue;const s=fmt(w)+u;if(s!==a&&!out.includes(s))out.push(s);if(out.length===3)break}
+  return {a,d:out};
+}
+function ratioTxt(r){ if(Math.abs(r-1)<1e-9)return 'өзгермейді'; return r>1? fmt(r)+' есе артады' : fmt(1/r)+' есе кемиді'}
+function ratioQ(ans,wr){const a=ratioTxt(ans);const out=[];for(const w of wr.concat([ans*2,ans/2,1,ans*ans,1/ans,4,0.25])){const s=ratioTxt(w);if(s!==a&&!out.includes(s))out.push(s);if(out.length===3)break}return {a,d:out}}
+
+const G=[]; // генераторлар
+function T(t,l,g){G.push({t,l,g})}
+
+/* ---------- 0 Кинематика ---------- */
+T(0,'B',R=>{const [v1,v2]=R.p([[40,60],[30,60],[60,90],[20,30],[30,70],[45,90],[48,80],[60,120]]);const v=2*v1*v2/(v1+v2);
+ return {q:`Автомобиль жолдың бірінші жартысын ${v1} км/сағ, екінші жартысын ${v2} км/сағ жылдамдықпен жүрді. Бүкіл жолдағы орташа жылдамдығы:`,
+ ...num(v,[(v1+v2)/2,v1+v2,v2-v1+v1/2],'км/сағ'),h:['Орташа жылдамдық = бүкіл жол / бүкіл уақыт. Бұл жылдамдықтардың арифметикалық ортасы емес!','Жолдың әр жартысын s деп алыңыз: t₁ = s/v₁, t₂ = s/v₂.'],
+ s:`v = 2s/(t₁+t₂) = 2v₁v₂/(v₁+v₂) = 2·${v1}·${v2}/${v1+v2} = ${fmt(v)} км/сағ`}});
+T(0,'A',R=>{const v0=R.p([0,2,4,5,10]),a=R.p([1,2,3,4]),t=R.p([2,3,4,5,10]);const s=v0*t+a*t*t/2;
+ return {q:`Дене ${v0} м/с бастапқы жылдамдықпен ${a} м/с² үдеумен түзу сызықты қозғалды. ${t} с ішінде жүрген жолы:`,
+ ...num(s,[v0*t+a*t*t,(v0+a*t)*t,a*t*t/2+1],'м'),h:['Бірқалыпты үдемелі қозғалыстың жол формуласын еске түсіріңіз.','s = v₀t + at²/2'],s:`s = ${v0}·${t} + ${a}·${t}²/2 = ${fmt(s)} м`}});
+T(0,'A',R=>{const h=R.p([5,20,45,80,125,180]);const t=Math.sqrt(h/5),v=10*t;
+ return {q:`Дене ${h} м биіктіктен еркін құлады. Жерге соғылар мезеттегі жылдамдығы (g = 10 м/с²):`,
+ ...num(v,[5*t,20*t,h/t/2],'м/с'),h:['Алдымен құлау уақытын табыңыз: h = gt²/2.',`t = √(2h/g) = √(2·${h}/10) = ${fmt(t)} с`],s:`v = gt = 10·${fmt(t)} = ${fmt(v)} м/с (немесе v = √(2gh))`}});
+T(0,'A',R=>{const v0=R.p([10,20,30,40]);const h=v0*v0/20;
+ return {q:`Дене вертикаль жоғары ${v0} м/с жылдамдықпен лақтырылды. Көтерілудің ең үлкен биіктігі (g = 10 м/с², ауа кедергісі ескерілмейді):`,
+ ...num(h,[v0*v0/10,v0*v0/40,v0/2],'м'),h:['Ең жоғары нүктеде жылдамдық нөлге тең.','Энергияның сақталу заңы: mv₀²/2 = mgh.'],s:`h = v₀²/(2g) = ${v0}²/20 = ${fmt(h)} м`}});
+T(0,'B',R=>{const h=R.p([5,20,45,80]),v0=R.p([5,10,15,20]);const t=Math.sqrt(h/5),L=v0*t;
+ return {q:`Дене ${h} м биіктіктен горизонталь бағытта ${v0} м/с жылдамдықпен лақтырылды. Ұшу қашықтығы (g = 10 м/с²):`,
+ ...num(L,[2*L,L/2,v0*h/10+1],'м'),h:['Горизонталь бойымен қозғалыс бірқалыпты, вертикаль бойымен — еркін түсу.',`Ұшу уақыты: t = √(2h/g) = ${fmt(t)} с`],s:`L = v₀t = ${v0}·${fmt(t)} = ${fmt(L)} м`}});
+T(0,'A',R=>{const v=R.p([2,4,5,10,20]),r=R.p([1,2,4,5,10]);const a=v*v/r;
+ return {q:`Дене радиусы ${r} м шеңбер бойымен ${v} м/с тұрақты жылдамдықпен қозғалады. Центрге тартқыш үдеуі:`,
+ ...num(a,[v/r,v*v*r,2*v*v/r],'м/с²'),h:['Центрге тартқыш үдеу формуласы жылдамдық пен радиусқа байланысты.'],s:`a = v²/R = ${v}²/${r} = ${fmt(a)} м/с²`}});
+T(0,'A',R=>{const [S,v1,v2]=R.p([[120,40,20],[180,50,40],[240,70,50],[300,60,40],[200,60,40],[150,30,20]]);const t=S/(v1+v2);
+ return {q:`Арақашықтығы ${S} км екі қаладан бір-біріне қарсы екі автомобиль шықты: біреуінің жылдамдығы ${v1} км/сағ, екіншісінікі ${v2} км/сағ. Олар қанша уақыттан кейін кездеседі?`,
+ ...num(t,[S/(v1-v2),S/v1,2*t],'сағ'),h:['Қарсы қозғалғанда жақындасу жылдамдығы жылдамдықтардың қосындысына тең.'],s:`t = S/(v₁+v₂) = ${S}/${v1+v2} = ${fmt(t)} сағ`}});
+T(0,'B',R=>{const v=R.p([10,15,20,30]),t=R.p([2,4,5,10]);const a=v/t,s=v*t/2;
+ return {q:`Тыныштық күйден бірқалыпты үдемелі қозғалған автомобиль ${t} с ішінде ${v} м/с жылдамдыққа жетті. Осы уақытта жүрген жолы:`,
+ ...num(s,[v*t,a*t,v*t/4],'м'),h:['Алдымен үдеуді табыңыз: a = v/t.','Немесе орташа жылдамдықты қолданыңыз: v_орт = v/2.'],s:`a = ${fmt(a)} м/с², s = at²/2 = vt/2 = ${fmt(s)} м`}});
+T(0,'C',R=>{const n=R.p([2,3,4]);const r=n*n;const d=[n,2*n-1,2*r,r+1].filter((x,i,a)=>x!==r&&a.indexOf(x)===i).slice(0,3).map(x=>x+' есе');
+ return {q:`Дене тыныштық күйден бірқалыпты үдемелі қозғалып, бірінші секундта s жол жүрді. Алғашқы ${n} секундта жүрген жолы бірінші секундтағы жолдан неше есе көп?`,
+ a:`${r} есе`,d,h:['v₀ = 0 болғанда s = at²/2, яғни жол уақыттың квадратына пропорционал.'],s:`s(${n})/s(1) = ${n}²/1² = ${r}`}});
+
+/* ---------- 1 Динамика ---------- */
+T(1,'B',R=>{const m=R.p([2,4,5,10]),mu=R.p([0.1,0.2,0.3]),a0=R.p([1,2,3]);const Ff=round(mu*m*10,3),F=round(Ff+m*a0,3);
+ return {q:`Массасы ${m} кг брусок горизонталь бетте ${fmt(F)} Н күшпен тартылады. Үйкеліс коэффициенті ${fmt(mu)}. Брусоктың үдеуі (g = 10 м/с²):`,
+ ...num(a0,[F/m,(F+Ff)/m,mu*10],'м/с²'),h:['Ньютонның II заңы: тең әсерлі күш = ma.',`Үйкеліс күші: F_үйк = μmg = ${fmt(Ff)} Н`],s:`a = (F − μmg)/m = (${fmt(F)} − ${fmt(Ff)})/${m} = ${a0} м/с²`}});
+T(1,'A',R=>{const m=R.p([50,60,70,80]),a=R.p([1,2,3]);const P=m*(10+a);
+ return {q:`Лифт жоғары қарай ${a} м/с² үдеумен қозғала бастады. Лифттегі массасы ${m} кг адамның салмағы (g = 10 м/с²):`,
+ ...num(P,[m*(10-a),m*10,m*a],'Н'),h:['Үдеу жоғары бағытталса, салмақ артады.','P = m(g + a)'],s:`P = ${m}·(10 + ${a}) = ${P} Н`}});
+T(1,'C',R=>{const [m1,m2]=R.p([[1,3],[2,3],[1,4],[2,8],[3,5],[1,9]]);const a=(m2-m1)*10/(m1+m2);
+ return {q:`Салмақсыз блок арқылы асылған созылмайтын жіптің ұштарына массалары ${m1} кг және ${m2} кг жүктер ілінген. Жүктердің үдеуі (g = 10 м/с², үйкеліс ескерілмейді):`,
+ ...num(a,[(m2-m1)*10/m2,(m2-m1)*10/m1,10],'м/с²'),h:['Жүйені бір дене ретінде қараңыз: қозғаушы күш — ауырлық күштерінің айырмасы.','Барлық масса үдеу алады: (m₁+m₂)a = (m₂−m₁)g'],s:`a = (m₂−m₁)g/(m₁+m₂) = ${m2-m1}·10/${m1+m2} = ${fmt(a)} м/с²`}});
+T(1,'A',R=>{const F=R.p([2,4,6,10,20]),x=R.p([2,4,5,10]);const k=F/(x/100);
+ return {q:`Серіппеге ${F} Н күш түсіргенде ол ${x} см-ге созылды. Серіппенің қатаңдығы:`,
+ ...num(k,[F/x,F*x,F*x/100],'Н/м'),h:['Гук заңы: F = kx.','Созылуды метрге айналдыруды ұмытпаңыз.'],s:`k = F/x = ${F}/${fmt(x/100)} = ${fmt(k)} Н/м`}});
+T(1,'B',R=>{const n=R.p([1,2,3]);const r=(n+1)*(n+1);
+ return {q:`Жер бетінен ${n===1?'Жер радиусына тең':n+' Жер радиусына тең'} биіктікке көтерілген денеге әсер ететін ауырлық күші Жер бетімен салыстырғанда:`,
+ a:`${r} есе кемиді`,d:[n+1,2*(n+1),n*n,2*r,r+1].filter((x,i,a)=>x!==r&&x!==1&&a.indexOf(x)===i).slice(0,3).map(x=>x+' есе кемиді'),h:['F = GMm/r², мұндағы r — Жер центрінен қашықтық.',`h = ${n}R болғанда r = R + h = ${n+1}R`],s:`F ~ 1/r², r ${n+1} есе артты → F ${r} есе кемиді`}});
+T(1,'B',R=>{const [g,Rk,v]=R.p([[10,6400,8],[4,4000,4],[2.5,3600,3],[1.6,1600,1.6],[6.4,10000,8]]);
+ return {q:`Планета бетіндегі еркін түсу үдеуі ${fmt(g)} м/с², радиусы ${Rk} км. Осы планета үшін бірінші ғарыштық жылдамдық:`,
+ ...num(v,[v*Math.SQRT2,v/2,2*v],'км/с'),h:['Бірінші ғарыштық жылдамдықта ауырлық күші центрге тартқыш күш болады: mg = mv²/R.','Радиусты метрге айналдырыңыз.'],s:`v = √(gR) = √(${fmt(g)}·${Rk}·10³) = ${fmt(v*1000)} м/с = ${fmt(v)} км/с`}});
+T(1,'B',R=>{const L=R.p([10,40,90,160]);const v=Math.sqrt(10*L);
+ return {q:`Дене көлбеулік бұрышы 30° тегіс (үйкеліссіз) көлбеу жазықтықпен тыныштық күйден сырғанап, ${L} м жол жүрді. Соңғы жылдамдығы (g = 10 м/с²):`,
+ ...num(v,[Math.sqrt(20*L),Math.sqrt(5*L)+1,v*2],'м/с'),h:['Көлбеу бойымен үдеу: a = g·sin α.','sin 30° = 0,5, демек a = 5 м/с². Енді v² = 2aL.'],s:`v = √(2·5·${L}) = ${fmt(v)} м/с`}});
+T(1,'A',R=>{const m=R.p([2,5,10,20]),a=R.p([2,3,5]);const F=m*a;
+ return {q:`Массасы ${m} кг денеге ${a} м/с² үдеу беру үшін қажетті күш:`,...num(F,[m/a,a/m,F+10],'Н'),h:['Ньютонның II заңы.'],s:`F = ma = ${m}·${a} = ${F} Н`}});
+
+/* ---------- 2 Статика ---------- */
+T(2,'A',R=>{const F1=R.p([20,30,40,60]),l1=R.p([10,20,30]),l2=R.p([40,60,80]);const F2=F1*l1/l2;
+ return {q:`Тұтқаның қысқа иінінің ұзындығы ${l1} см, оған ${F1} Н күш әсер етеді. Ұзын иіні ${l2} см. Тепе-теңдік үшін ұзын иінге түсірілетін күш:`,
+ ...num(F2,[F1*l2/l1,F1,F1+l2-l1],'Н'),h:['Тұтқаның тепе-теңдік шарты: күш моменттері тең.','F₁l₁ = F₂l₂'],s:`F₂ = F₁l₁/l₂ = ${F1}·${l1}/${l2} = ${fmt(F2)} Н`}});
+T(2,'A',R=>{const F=R.p([10,20,50,100]),d=R.p([20,40,50]);const M=F*d/100;
+ return {q:`${F} Н күштің иіні ${d} см. Күш моменті:`,...num(M,[F*d,F/(d/100),M/2],'Н·м'),h:['M = F·d, иін метрмен алынады.'],s:`M = ${F}·${fmt(d/100)} = ${fmt(M)} Н·м`}});
+T(2,'B',R=>{const m=R.p([10,20,40,60]);const F=m*10/2;
+ return {q:`Массасы ${m} кг біртекті бөрене бір ұшынан жоғары көтерілген, екінші ұшы жерде жатыр. Бөренені көтеріп тұруға жұмсалатын ең аз вертикаль күш (g = 10 м/с²):`,
+ ...num(F,[m*10,m*10/4,m*5*3],'Н'),h:['Айналу осі — жерде жатқан ұшы. Ауырлық күші бөрене ортасына түсірілген.','mg·(L/2) = F·L'],s:`F = mg/2 = ${F} Н`}});
+
+/* ---------- 3 Сақталу заңдары ---------- */
+T(3,'A',R=>{const [m1,m2,v1]=R.p([[2,3,10],[1,4,10],[3,1,8],[4,4,6],[2,2,5],[1,2,9]]);const v=m1*v1/(m1+m2);
+ return {q:`Массасы ${m1} кг дене ${v1} м/с жылдамдықпен қозғалып, тыныштықта тұрған массасы ${m2} кг денеге соғылып, онымен бірге қозғалды. Соқтығыстан кейінгі жылдамдық:`,
+ ...num(v,[m1*v1/m2,v1/2,v1],'м/с'),h:['Серпімсіз соқтығыста импульс сақталады.','m₁v₁ = (m₁+m₂)v'],s:`v = m₁v₁/(m₁+m₂) = ${m1*v1}/${m1+m2} = ${fmt(v)} м/с`}});
+T(3,'B',R=>{const m=R.p([1000,1500,2000]),vk=R.p([36,54,72]);const v=vk/3.6,E=m*v*v/2/1000;
+ return {q:`Массасы ${m} кг автомобиль ${vk} км/сағ жылдамдықпен қозғалады. Оның кинетикалық энергиясы:`,
+ ...num(E,[2*E,m*vk*vk/2/1000,m*v/1000],'кДж'),h:['Жылдамдықты м/с-қа айналдырыңыз: 1 км/сағ = 1/3,6 м/с.',`v = ${vk}/3,6 = ${fmt(v)} м/с`],s:`E = mv²/2 = ${m}·${fmt(v)}²/2 = ${fmt(E*1000)} Дж = ${fmt(E)} кДж`}});
+T(3,'A',R=>{const h=R.p([5,20,45,80]);const v=Math.sqrt(20*h);
+ return {q:`Дене ${h} м биіктіктегі тегіс науаның басынан тыныштық күйден сырғанап түсті. Науаның төменгі нүктесіндегі жылдамдығы (үйкеліс жоқ, g = 10 м/с²):`,
+ ...num(v,[Math.sqrt(10*h),20*h,v/2],'м/с'),h:['Механикалық энергияның сақталу заңы.','mgh = mv²/2'],s:`v = √(2gh) = √(2·10·${h}) = ${fmt(v)} м/с`}});
+T(3,'A',R=>{const m=R.p([50,100,200]),h=R.p([3,5,10]),t=R.p([5,10,20]);const P=m*10*h/t;
+ return {q:`Кран массасы ${m} кг жүкті ${t} с ішінде ${h} м биіктікке бірқалыпты көтерді. Кранның қуаты (g = 10 м/с²):`,
+ ...num(P,[m*h/t,m*10*h,m*10*h*t],'Вт'),h:['Қуат = жұмыс / уақыт.','Жүкті көтерудегі жұмыс: A = mgh.'],s:`P = mgh/t = ${m}·10·${h}/${t} = ${fmt(P)} Вт`}});
+T(3,'B',R=>{const [m,h,F,l]=R.p([[20,1.5,125,3],[10,2,50,5],[50,1,250,4],[12,2,80,4],[30,1,100,4]]);const e=m*10*h/(F*l)*100;
+ return {q:`Массасы ${m} кг жүкті ұзындығы ${l} м көлбеу жазықтықпен ${fmt(h)} м биіктікке көтеру үшін ${F} Н күш жұмсалды. Көлбеу жазықтықтың ПӘК-і (g = 10 м/с²):`,
+ ...num(e,[F*l/(m*10*h)*100,100-e,m*h/(F*l)*100],'%'),h:['ПӘК = пайдалы жұмыс / толық жұмыс.','Пайдалы жұмыс: mgh. Толық жұмыс: F·l.'],s:`η = mgh/(Fl) = ${m*10*h}/${F*l} = ${fmt(e)}%`}});
+T(3,'B',R=>{const [M,mg,v]=R.p([[3,9,600],[4,10,800],[5,10,500],[2,8,500],[4,8,500]]);const V=mg/1000*v/M;
+ return {q:`Массасы ${M} кг мылтықтан массасы ${mg} г оқ ${v} м/с жылдамдықпен ұшып шықты. Мылтықтың кері тебу жылдамдығы:`,
+ ...num(V,[V*1000,V/2,V*2],'м/с'),h:['Атылғанға дейін жүйенің импульсі нөлге тең.','mv = MV, массаны килограммға айналдырыңыз.'],s:`V = mv/M = ${fmt(mg/1000)}·${v}/${M} = ${fmt(V)} м/с`}});
+T(3,'A',R=>{const m=R.p([2,5,10]),v=R.p([3,4,6,10]);const p=m*v;
+ return {q:`Массасы ${m} кг дене ${v} м/с жылдамдықпен қозғалады. Дененің импульсі:`,...num(p,[m*v*v/2,m/v,p+m],'кг·м/с'),h:['p = mv'],s:`p = ${m}·${v} = ${p} кг·м/с`}});
+T(3,'B',R=>{const k=R.p([100,200,400,500]),x=R.p([2,5,10]);const E=k*(x/100)**2/2;
+ return {q:`Қатаңдығы ${k} Н/м серіппе ${x} см-ге созылды. Серпімді деформацияның потенциалдық энергиясы:`,
+ ...num(E,[2*E,k*x/100/2,k*x*x/2],'Дж'),h:['E = kx²/2, x — метрмен.'],s:`E = ${k}·${fmt(x/100)}²/2 = ${fmt(E)} Дж`}});
+
+/* ---------- 4 Сұйықтар мен газдар ---------- */
+T(4,'A',R=>{const [liq,rho]=R.p([['суда',1000],['керосинде',800]]);const h=R.p([2,5,10,20,50]);const p=rho*10*h/1000;
+ return {q:`${h} м тереңдікте ${liq} гидростатикалық қысым (ρ = ${rho} кг/м³, g = 10 м/с²):`,
+ ...num(p,[p/10,p*10,rho*h],'кПа'),h:['p = ρgh'],s:`p = ${rho}·10·${h} = ${fmt(p*1000)} Па = ${fmt(p)} кПа`}});
+T(4,'A',R=>{const [liq,rho]=R.p([['суға',1000],['керосинге',800]]);const V=R.p([1,2,5,0.5]);const F=rho*10*V/1000;
+ return {q:`Көлемі ${fmt(V)} дм³ дене ${liq} толық батырылған (ρ = ${rho} кг/м³). Архимед күші (g = 10 м/с²):`,
+ ...num(F,[F*1000,F/10,rho*V],'Н'),h:['F_A = ρ_сұйық·g·V_батқан','1 дм³ = 10⁻³ м³'],s:`F = ${rho}·10·${fmt(V)}·10⁻³ = ${fmt(F)} Н`}});
+T(4,'B',R=>{const k=R.p([10,20,50]),F1=R.p([20,50,100]);const F2=F1*k;
+ return {q:`Гидравликалық прессте кіші поршеньнің ауданы үлкен поршеньнен ${k} есе кіші. Кіші поршеньге ${F1} Н күш түсірілсе, үлкен поршеньге әсер ететін күш:`,
+ ...num(F2,[F1/k,F1,F2/2],'Н'),h:['Паскаль заңы: қысым бірдей беріледі.','F₁/S₁ = F₂/S₂'],s:`F₂ = F₁·S₂/S₁ = ${F1}·${k} = ${F2} Н`}});
+T(4,'B',R=>{const rho=R.p([500,600,800,900]);const p=rho/10;
+ return {q:`Тығыздығы ${rho} кг/м³ дене суда (1000 кг/м³) жүзіп жүр. Дене көлемінің қандай бөлігі суға батқан?`,
+ ...num(p,[100-p,p/2,p+10],'%'),h:['Жүзу шарты: ауырлық күші = Архимед күші.','ρ_дене·V·g = ρ_су·V_бат·g'],s:`V_бат/V = ρ_дене/ρ_су = ${rho}/1000 = ${fmt(p)}%`}});
+T(4,'A',R=>{const m=R.p([40,50,60]),S=R.p([200,250,400]);const p=m*10/(S/10000)/1000;
+ return {q:`Массасы ${m} кг адам ауданы ${S} см² табанмен (екі аяқ қосындысы) еденге тұр. Еденге түсірілетін қысым (g = 10 м/с²):`,
+ ...num(p,[p*10,p/10,m*10/S],'кПа'),h:['p = F/S, F = mg.','1 см² = 10⁻⁴ м²'],s:`p = ${m*10}/(${S}·10⁻⁴) = ${fmt(p*1000)} Па = ${fmt(p)} кПа`}});
+
+/* ---------- 5 МКТ ---------- */
+T(5,'A',R=>{const m=R.p([36,90,180,54]);const n=m/18;
+ return {q:`${m} г судағы зат мөлшері (M(H₂O) = 18 г/моль):`,...num(n,[m*18,18/m,n*2],'моль'),h:['ν = m/M'],s:`ν = ${m}/18 = ${fmt(n)} моль`}});
+T(5,'B',R=>{const n=R.p([2,3,5,0.5]);const N=n*6e23;
+ return {q:`${fmt(n)} моль заттағы молекулалар саны (N_A = 6·10²³ моль⁻¹):`,...num(N,[n/6e23,6e23,N*10],''),h:['N = ν·N_A'],s:`N = ${fmt(n)}·6·10²³ = ${fmt(N)}`}});
+T(5,'A',R=>{const t=R.p([27,127,-73,227,77]);const T_=t+273;
+ return {q:`${t} °C температураға сәйкес абсолют температура:`,...num(T_,[Math.abs(t-273),t+300,273-t],'К'),h:['T = t + 273'],s:`T = ${t} + 273 = ${T_} К`}});
+T(5,'B',R=>{const n=R.p([4,9,16]);const r=Math.sqrt(n);
+ return {q:`Идеал газдың абсолют температурасы ${n} есе артса, молекулалардың орташа квадраттық жылдамдығы:`,...ratioQ(r,[n,n*n,n/2]),h:['v = √(3kT/m₀)','Жылдамдық температураның квадрат түбіріне пропорционал.'],s:`v ~ √T → √${n} = ${r} есе артады`}});
+T(5,'B',R=>{const n=R.p([2,3,4]);
+ return {q:`Тұрақты көлемде газ молекулаларының орташа кинетикалық энергиясы ${n} есе артса, газ қысымы:`,...ratioQ(n,[n*n,Math.sqrt(n)]),h:['p = (2/3)·n·E (n — концентрация).'],s:`Концентрация өзгермейді → p ~ E → ${n} есе артады`}});
+
+/* ---------- 6 Газ заңдары ---------- */
+T(6,'A',R=>{const p1=R.p([100,200,300]),V1=R.p([2,3,4,6]),V2=R.p([1,2,3,8,12]);if(V2===V1)return null;const p2=p1*V1/V2;
+ return {q:`Газ ${p1} кПа қысымда ${V1} л көлем алады. Температура тұрақты болғанда көлемі ${V2} л болса, қысымы:`,
+ ...num(p2,[p1*V2/V1,p1,p1*V1*V2],'кПа'),h:['Изотермиялық процесс — Бойль–Мариотт заңы.','p₁V₁ = p₂V₂'],s:`p₂ = p₁V₁/V₂ = ${p1}·${V1}/${V2} = ${fmt(p2)} кПа`}});
+T(6,'B',R=>{const V1=R.p([3,6,9]),[t1,t2]=R.p([[27,127],[27,327],[127,327],[-73,127]]);const T1=t1+273,T2=t2+273;const V2=V1*T2/T1;
+ return {q:`Газ тұрақты қысымда ${t1} °C-тан ${t2} °C-қа дейін қыздырылды. Бастапқы көлемі ${V1} л болса, соңғы көлемі:`,
+ ...num(V2,[Math.abs(V1*t2/t1),V1*T1/T2,V1*2.5],'л'),h:['Изобаралық процесс — Гей-Люссак заңы: V/T = const.','Температураны кельвинге айналдырыңыз!'],s:`T₁ = ${T1} К, T₂ = ${T2} К; V₂ = V₁T₂/T₁ = ${fmt(V2)} л`}});
+T(6,'B',R=>{const n=R.p([1,2,3,4]),T_=R.p([200,300,400,500]);const p=n*T_;
+ return {q:`Көлемі 8,31 л ыдыстағы ${n} моль идеал газдың температурасы ${T_} К. Газ қысымы (R = 8,31 Дж/(моль·К)):`,
+ ...num(p,[p*1000,p/10,8.31*p],'кПа'),h:['Менделеев–Клапейрон теңдеуі: pV = νRT.','Көлемді м³-ге айналдырыңыз: 8,31 л = 8,31·10⁻³ м³.'],s:`p = νRT/V = ${n}·8,31·${T_}/(8,31·10⁻³) = ${fmt(p*1000)} Па = ${p} кПа`}});
+T(6,'B',R=>{const p1=R.p([100,150,200]),[t1,t2]=R.p([[27,327],[27,177],[127,327]]);const p2=p1*(t2+273)/(t1+273);
+ return {q:`Жабық ыдыстағы газ ${t1} °C-тан ${t2} °C-қа дейін қыздырылды. Бастапқы қысым ${p1} кПа болса, соңғы қысым:`,
+ ...num(p2,[p1*t2/t1,p1*(t1+273)/(t2+273),p1*2],'кПа'),h:['Жабық ыдыс — көлем тұрақты (изохоралық процесс).','p/T = const, T кельвинмен.'],s:`p₂ = p₁·T₂/T₁ = ${p1}·${t2+273}/${t1+273} = ${fmt(p2)} кПа`}});
+
+/* ---------- 7 Термодинамика ---------- */
+T(7,'A',R=>{const m=R.p([0.5,1,2,3]),t1=R.p([10,20,30]),dt=R.p([10,20,50,70]);const t2=t1+dt;const Q=4200*m*dt/1000;
+ return {q:`Массасы ${fmt(m)} кг суды ${t1} °C-тан ${t2} °C-қа дейін қыздыру үшін қажетті жылу мөлшері (c = 4200 Дж/(кг·°C)):`,
+ ...num(Q,[4200*m*t2/1000,Q/2,Q*2],'кДж'),h:['Q = cmΔt','Δt = t₂ − t₁'],s:`Q = 4200·${fmt(m)}·${dt} = ${fmt(Q*1000)} Дж = ${fmt(Q)} кДж`}});
+T(7,'B',R=>{const Q=R.p([300,500,800]),A=R.p([100,200,300]);const dU=Q-A;
+ return {q:`Газға ${Q} Дж жылу мөлшері берілді, газ ${A} Дж жұмыс атқарды. Газдың ішкі энергиясының өзгерісі:`,
+ a:`${dU} Дж-ге артты`,d:[`${Q+A} Дж-ге артты`,`${dU} Дж-ге кеміді`,`${Q} Дж-ге артты`],h:['Термодинамиканың I заңы: Q = ΔU + A′ (A′ — газдың жұмысы).'],s:`ΔU = Q − A′ = ${Q} − ${A} = ${dU} Дж`}});
+T(7,'B',R=>{const p=R.p([100,200,300]),dV=R.p([2,5,10]);const A=p*dV;
+ return {q:`Газ ${p} кПа тұрақты қысымда ұлғайып, көлемі ${dV} л-ге артты. Газдың атқарған жұмысы:`,
+ ...num(A,[A*1000,A/1000,A*2],'Дж'),h:['Изобаралық процесте A′ = pΔV.','кПа·л = 10³ Па · 10⁻³ м³ = 1 Дж'],s:`A′ = ${p}·10³·${dV}·10⁻³ = ${A} Дж`}});
+T(7,'B',R=>{const [T1,T2]=R.p([[400,300],[500,300],[600,300],[800,200],[500,200],[1000,300]]);const e=(1-T2/T1)*100;
+ return {q:`Идеал жылу машинасының қыздырғышының температурасы ${T1} К, суытқышының температурасы ${T2} К. Машинаның ПӘК-і:`,
+ ...num(e,[T2/T1*100,(T1-T2)/T2*100,e/2],'%'),h:['Карно циклінің ПӘК-і: η = (T₁ − T₂)/T₁.'],s:`η = 1 − ${T2}/${T1} = ${fmt(e)}%`}});
+T(7,'A',R=>{const m=R.p([0.5,1,2,3]);const Q=340*m;
+ return {q:`0 °C температурадағы ${fmt(m)} кг мұзды толық еріту үшін қажетті жылу мөлшері (λ = 340 кДж/кг):`,
+ ...num(Q,[340/m,2300*m,4200*m/1000],'кДж'),h:['Балқу: Q = λm'],s:`Q = 340·${fmt(m)} = ${fmt(Q)} кДж`}});
+T(7,'B',R=>{const A=R.p([200,300,400]),Q1=R.p([800,1000,1200]);if(A>=Q1)return null;const e=A/Q1*100;
+ return {q:`Жылу қозғалтқышы қыздырғыштан ${Q1} Дж жылу алып, ${A} Дж пайдалы жұмыс атқарды. Қозғалтқыштың ПӘК-і:`,
+ ...num(e,[(Q1-A)/Q1*100,Q1/A*10,A/(Q1-A)*100],'%'),h:['η = A/Q₁'],s:`η = ${A}/${Q1} = ${fmt(e)}%`}});
+T(7,'A',R=>{const m=R.p([0.2,0.5,1,2]);const Q=2.3*m;
+ return {q:`Қайнау температурасындағы ${fmt(m)} кг суды толық буға айналдыру үшін қажетті жылу (L = 2,3 МДж/кг):`,
+ ...num(Q,[2.3/m,Q*10,0.34*m],'МДж'),h:['Булану: Q = Lm'],s:`Q = 2,3·${fmt(m)} = ${fmt(Q)} МДж`}});
+
+/* ---------- 8 Сұйықтар мен қатты денелер ---------- */
+T(8,'B',R=>{const F=R.p([1000,2000,5000]),S=R.p([1,2,5,10]);const s=F/S;
+ return {q:`Көлденең қимасының ауданы ${S} мм² сымға ${F} Н созушы күш әсер етеді. Механикалық кернеу:`,
+ ...num(s,[s*1000,s/1000,F*S],'МПа'),h:['σ = F/S','1 мм² = 10⁻⁶ м², 1 МПа = 10⁶ Па'],s:`σ = ${F}/(${S}·10⁻⁶) = ${fmt(s)}·10⁶ Па = ${fmt(s)} МПа`}});
+T(8,'A',R=>{const [p,ps,f]=R.p([[0.8,1.6,50],[1.2,1.6,75],[1.6,2.0,80],[1.17,2.34,50],[1.8,2.4,75],[0.6,2.4,25]]);
+ return {q:`Ауадағы су буының парциал қысымы ${fmt(p)} кПа, осы температурадағы қаныққан бу қысымы ${fmt(ps)} кПа. Ауаның салыстырмалы ылғалдылығы:`,
+ ...num(f,[ps/p*100,100-f,f/2],'%'),h:['φ = p/p_қан · 100%'],s:`φ = ${fmt(p)}/${fmt(ps)}·100% = ${f}%`}});
+T(8,'C',R=>{const n=R.p([2,3,4]);
+ return {q:`Сымның ұзындығын өзгертпей, диаметрін ${n} есе арттырса, бірдей күш әсерінен абсолют ұзаруы:`,...ratioQ(1/(n*n),[1/n,n,n*n]),h:['Гук заңы: Δl = Fl/(ES).','Ауданы S = πd²/4 — диаметрдің квадратына пропорционал.'],s:`S ${n*n} есе артады → Δl ${n*n} есе кемиді`}});
+
+/* ---------- 9 Электростатика ---------- */
+T(9,'B',R=>{let a=R.p([1,2,3,4]),b=R.p([1,2,3]),c=R.p([1,2,3]);if(a*b===1&&c===1)c=2;const r=a*b/(c*c);
+ const parts=[];if(a>1)parts.push(`бірінші зарядты ${a} есе`);if(b>1)parts.push(`екінші зарядты ${b} есе`);
+ return {q:`Екі нүктелік заряд арасындағы қашықтықты ${c} есе арттырып${parts.length?', ал '+parts.join(', ')+' арттырса':' (зарядтар өзгермесе)'}, өзара әсер күші:`,...ratioQ(r,[a*b/c,a*b*c*c,c*c/(a*b)]),h:['Кулон заңы: F = k|q₁||q₂|/r².'],s:`F ~ q₁q₂/r² → ${a}·${b}/${c}² = ${fmt(r)} → ${ratioTxt(r)}`}});
+T(9,'B',R=>{const q=R.i(1,9),r=R.p([0.1,0.2,0.3]);const E=9*q/(r*r);
+ return {q:`${q} нКл нүктелік зарядтан ${fmt(r*100)} см қашықтықтағы электр өрісінің кернеулігі (k = 9·10⁹ Н·м²/Кл²):`,
+ ...num(E,[9*q/r,E*4,E/2],'В/м'),h:['E = k|q|/r²','1 нКл = 10⁻⁹ Кл, қашықтықты метрмен алыңыз.'],s:`E = 9·10⁹·${q}·10⁻⁹/${fmt(r)}² = ${fmt(E)} В/м`}});
+T(9,'B',R=>{const C=R.p([2,4,5,10]),U=R.p([50,100,200]);const W=C*1e-6*U*U/2*1000;
+ return {q:`Сыйымдылығы ${C} мкФ конденсатор ${U} В кернеуге дейін зарядталған. Конденсатордың энергиясы:`,
+ ...num(W,[2*W,C*U/2/1000,W*1000],'мДж'),h:['W = CU²/2','1 мкФ = 10⁻⁶ Ф'],s:`W = ${C}·10⁻⁶·${U}²/2 = ${fmt(W/1000)} Дж = ${fmt(W)} мДж`}});
+T(9,'B',R=>{const [C1,C2]=R.p([[2,2],[3,6],[4,12],[10,15],[6,12],[2,8]]);const C=C1*C2/(C1+C2);
+ return {q:`Сыйымдылықтары ${C1} мкФ және ${C2} мкФ екі конденсатор тізбектей қосылған. Батареяның сыйымдылығы:`,
+ ...num(C,[C1+C2,C1*C2,Math.abs(C2-C1)||C*3],'мкФ'),h:['Тізбектей қосқанда 1/C = 1/C₁ + 1/C₂.','Есте сақтаңыз: конденсаторлар үшін ережелер резисторларға керісінше.'],s:`C = C₁C₂/(C₁+C₂) = ${C1*C2}/${C1+C2} = ${fmt(C)} мкФ`}});
+T(9,'A',R=>{const q=R.p([2,5,10]),U=R.p([100,200,500]);const A=q*U/1000;
+ return {q:`Потенциалдар айырмасы ${U} В нүктелер арасында ${q} мкКл зарядты орын ауыстырғанда электр өрісінің жұмысы:`,
+ ...num(A,[A*1000,q/U,A/2],'мДж'),h:['A = qU'],s:`A = ${q}·10⁻⁶·${U} = ${fmt(A/1000)} Дж = ${fmt(A)} мДж`}});
+T(9,'A',R=>{const q=R.p([2,4,6,10]),U=R.p([10,20,50,100]);const C=q/U*1000;
+ return {q:`Конденсаторға ${q} мкКл заряд бергенде, оның астарлары арасындағы кернеу ${U} В болды. Конденсатордың сыйымдылығы:`,
+ ...num(C,[q*U,U/q,C*10],'нФ'),h:['C = q/U'],s:`C = ${q}·10⁻⁶/${U} = ${fmt(C)}·10⁻⁹ Ф = ${fmt(C)} нФ`}});
+
+/* ---------- 10 Тұрақты ток ---------- */
+T(10,'A',R=>{const [U,Rr]=R.p([[12,4],[24,6],[36,12],[220,44],[220,110],[6,3],[9,18]]);const I=U/Rr;
+ return {q:`Кедергісі ${Rr} Ом резисторға ${U} В кернеу берілген. Ток күші:`,...num(I,[U*Rr,Rr/U,I*2],'А'),h:['Тізбек бөлігі үшін Ом заңы.'],s:`I = U/R = ${U}/${Rr} = ${fmt(I)} А`}});
+T(10,'A',R=>{const r=R.p([2,4,6,10]),r3=R.p([1,2,3,5]);const Re=r/2+r3;
+ return {q:`Кедергілері ${r} Ом екі бірдей резистор параллель қосылып, оларға ${r3} Ом резистор тізбектей жалғанған. Тізбектің жалпы кедергісі:`,
+ ...num(Re,[2*r+r3,r+r3,r/2],'Ом'),h:['Алдымен параллель бөліктің кедергісін табыңыз.','Бірдей n резистор параллель: R/n.'],s:`R = ${r}/2 + ${r3} = ${fmt(Re)} Ом`}});
+T(10,'B',R=>{const e=R.p([6,12,24]),r=R.p([0.5,1,2]),I0=R.p([1,2,3]);const Rr=e/I0-r;if(Rr<=0)return null;
+ return {q:`ЭҚК-і ${e} В, ішкі кедергісі ${fmt(r)} Ом ток көзіне ${fmt(Rr)} Ом сыртқы кедергі қосылған. Тізбектегі ток күші:`,
+ ...num(I0,[e/Rr,e/r,e/(Rr+2*r)+0.5],'А'),h:['Толық тізбек үшін Ом заңы.','I = ε/(R + r)'],s:`I = ${e}/(${fmt(Rr)} + ${fmt(r)}) = ${I0} А`}});
+T(10,'A',R=>{const I=R.p([2,3,4,5]),Rr=R.p([5,10,20]),t=R.p([1,2,5,10]);const Q=I*I*Rr*t*60/1000;
+ return {q:`Кедергісі ${Rr} Ом өткізгіштен ${I} А ток ${t} мин бойы өтті. Бөлінген жылу мөлшері:`,
+ ...num(Q,[I*Rr*t*60/1000,Q/60,Q*2],'кДж'),h:['Джоуль–Ленц заңы: Q = I²Rt.','Уақытты секундқа айналдырыңыз.'],s:`Q = ${I}²·${Rr}·${t*60} = ${fmt(Q*1000)} Дж = ${fmt(Q)} кДж`}});
+T(10,'B',R=>{const P=R.p([40,60,100]);const Rr=220*220/P;
+ return {q:`Номинал кернеуі 220 В, қуаты ${P} Вт шамның жұмыс күйіндегі кедергісі:`,...num(Rr,[P/220,220/P,220*P/100],'Ом'),h:['P = U²/R'],s:`R = U²/P = 48400/${P} = ${fmt(Rr)} Ом`}});
+T(10,'B',R=>{const [nm,rho,l,S]=R.p([['мыс',0.017,200,0.34],['мыс',0.017,100,0.85],['алюминий',0.028,140,0.28],['нихром',1.1,10,0.5],['нихром',1.1,5,1.1]]);const Rr=rho*l/S;
+ return {q:`Ұзындығы ${l} м, көлденең қимасының ауданы ${fmt(S)} мм² ${nm} сымның кедергісі (ρ = ${fmt(rho)} Ом·мм²/м):`,
+ ...num(Rr,[rho*S/l,l/(rho*S),rho*l*S],'Ом'),h:['R = ρl/S'],s:`R = ${fmt(rho)}·${l}/${fmt(S)} = ${fmt(Rr)} Ом`}});
+T(10,'A',R=>{const U=R.p([12,24,220]),I=R.p([2,5,10]);const P=U*I;
+ return {q:`Кернеуі ${U} В тізбектегі ток күші ${I} А. Тұтынушының қуаты:`,...num(P,[U/I,P*2,I*I*U],'Вт'),h:['P = UI'],s:`P = ${U}·${I} = ${P} Вт`}});
+T(10,'C',R=>{const n=R.p([2,3,4]);
+ return {q:`Бірдей ${n} резисторды алдымен тізбектей, сосын параллель қосқанда жалпы кедергі неше есе өзгереді (тізбектей → параллель)?`,...ratioQ(1/(n*n),[1/n,n,n*n]),h:['Тізбектей: nR. Параллель: R/n.'],s:`(R/${n})/(${n}R) = 1/${n*n} → ${n*n} есе кемиді`}});
+
+/* ---------- 11 Әр түрлі ортадағы ток ---------- */
+T(11,'B',R=>{const I=R.p([2,5,10]),t=R.p([10,20,30]);const m=0.33e-3*I*t*60;
+ return {q:`Мыс купоросы ерітіндісі арқылы ${I} А ток ${t} мин өтті. Катодта бөлінген мыстың массасы (k = 0,33 мг/Кл):`,
+ ...num(m,[m/60,m*1000,0.33*I*t/1000],'г'),h:['Фарадейдің I заңы: m = kIt.','Уақыт секундпен, мг → г.'],s:`m = 0,33·${I}·${t*60} мг = ${fmt(m*1000)} мг = ${fmt(m)} г`}});
+
+/* ---------- 12 Магнит өрісі ---------- */
+T(12,'A',R=>{const B=R.p([0.1,0.2,0.5]),I=R.p([2,4,5,10]),l=R.p([10,20,50]),al=R.p([90,30]);const F=B*I*l/100*(al===90?1:0.5);
+ return {q:`Индукциясы ${fmt(B)} Тл біртекті магнит өрісінде ұзындығы ${l} см өткізгіш индукция сызықтарына ${al}° бұрышпен орналасқан. Өткізгіштегі ток ${I} А. Ампер күші:`,
+ ...num(F,[al===90?F/2:F*2,B*I*l,B*I/(l/100)],'Н'),h:['F = BIl·sin α',`sin ${al}° = ${al===90?1:'0,5'}, ұзындықты метрмен алыңыз.`],s:`F = ${fmt(B)}·${I}·${fmt(l/100)}·${al===90?1:'0,5'} = ${fmt(F)} Н`}});
+T(12,'C',R=>{const a=R.p([1,2,3]),b=R.p([1,2,4]);if(a===1&&b===1)return null;const r=a/b;
+ const ch=[];if(a>1)ch.push(`жылдамдығын ${a} есе`);if(b>1)ch.push(`магнит индукциясын ${b} есе`);
+ return {q:`Біртекті магнит өрісінде шеңбер бойымен қозғалған зарядталған бөлшектің ${ch.join(', ')} арттырса, шеңбер радиусы:`,...ratioQ(r,[a*b,b/a,a*a/b]),h:['Лоренц күші центрге тартқыш күш болады: qvB = mv²/R.','R = mv/(qB)'],s:`R ~ v/B → ${a}/${b} → ${ratioTxt(r)}`}});
+T(12,'B',R=>{const q=1.6e-19,v=R.p([1e6,2e6,5e6]),B=R.p([0.1,0.2,0.5]);const F=q*v*B;
+ return {q:`Электрон (e = 1,6·10⁻¹⁹ Кл) индукциясы ${fmt(B)} Тл магнит өрісіне индукция сызықтарына перпендикуляр ${fmt(v)} м/с жылдамдықпен ұшып кірді. Лоренц күші:`,
+ ...num(F,[F*10,F/2,q*v/B],'Н'),h:['F = qvB·sin α, α = 90°.'],s:`F = 1,6·10⁻¹⁹·${fmt(v)}·${fmt(B)} = ${fmt(F)} Н`}});
+
+/* ---------- 13 ЭМ индукция ---------- */
+T(13,'B',R=>{const dF=R.p([2,5,10,20]),dt=R.p([1,2,4,5]),N=R.p([1,10,100]);const e=N*dF/dt;
+ return {q:`${N} орамнан тұратын катушкадан өтетін магнит ағыны ${dt} мс ішінде ${dF} мВб-ге бірқалыпты өзгерді. Индукцияның ЭҚК-і:`,
+ ...num(e,[dF/dt===e?e*10:dF/dt,N*dt/dF,e/2],'В'),h:['Фарадей заңы: ε = N·ΔΦ/Δt.','мВб/мс = Вб/с'],s:`ε = ${N}·${dF}·10⁻³/(${dt}·10⁻³) = ${fmt(e)} В`}});
+T(13,'A',R=>{const B=R.p([0.2,0.5,1]),l=R.p([0.5,1,2]),v=R.p([2,4,10]);const e=B*l*v;
+ return {q:`Ұзындығы ${fmt(l)} м өткізгіш индукциясы ${fmt(B)} Тл магнит өрісінде индукция сызықтарына перпендикуляр ${v} м/с жылдамдықпен қозғалады. Индукцияның ЭҚК-і:`,
+ ...num(e,[B*l/v,B*v/l,2*e],'В'),h:['Қозғалыстағы өткізгіш үшін ε = Blv.'],s:`ε = ${fmt(B)}·${fmt(l)}·${v} = ${fmt(e)} В`}});
+T(13,'B',R=>{const L=R.p([0.1,0.2,0.5]),I=R.p([2,4,10]);const W=L*I*I/2;
+ return {q:`Индуктивтілігі ${fmt(L)} Гн катушкадағы ток ${I} А. Магнит өрісінің энергиясы:`,...num(W,[L*I*I,L*I/2,W/2],'Дж'),h:['W = LI²/2'],s:`W = ${fmt(L)}·${I}²/2 = ${fmt(W)} Дж`}});
+T(13,'B',R=>{const L=R.p([0.1,0.2,0.5]),dI=R.p([2,4,5]),dt=R.p([0.1,0.2,0.5]);const e=L*dI/dt;
+ return {q:`Индуктивтілігі ${fmt(L)} Гн катушкадағы ток ${fmt(dt)} с ішінде ${dI} А-ге бірқалыпты кеміді. Өздік индукцияның ЭҚК-і:`,...num(e,[L*dI*dt,dI/(L*dt),e*2],'В'),h:['ε = L·ΔI/Δt'],s:`ε = ${fmt(L)}·${dI}/${fmt(dt)} = ${fmt(e)} В`}});
+
+/* ---------- 14 Механикалық тербелістер ---------- */
+T(14,'A',R=>{const N=R.p([20,30,50,100]),k=R.p([2,4,5,10]);const t=N/k;const nu=k;
+ return {q:`Маятник ${fmt(t)} с ішінде ${N} тербеліс жасады. Тербеліс жиілігі:`,...num(nu,[1/nu,N*t,nu*2],'Гц'),h:['ν = N/t'],s:`ν = ${N}/${fmt(t)} = ${fmt(nu)} Гц, периоды T = 1/ν = ${fmt(1/nu)} с`}});
+T(14,'B',R=>{const n=R.p([4,9,16,0.25]);const r=Math.sqrt(n);
+ return {q:`Математикалық маятниктің жіп ұзындығын ${n>=1?n+' есе арттырса':Math.round(1/n)+' есе кемітсе'}, тербеліс периоды:`,...ratioQ(r,[n,1/r,n*n]),h:['T = 2π√(l/g)'],s:`T ~ √l → ${ratioTxt(r)}`}});
+T(14,'B',R=>{const n=R.p([4,9,16]);const r=Math.sqrt(n);
+ return {q:`Серіппелі маятниктегі жүктің массасын ${n} есе арттырса, тербеліс жиілігі:`,...ratioQ(1/r,[r,n,1/n]),h:['T = 2π√(m/k), ν = 1/T.'],s:`T ~ √m → ${r} есе артады, ν ${r} есе кемиді`}});
+T(14,'A',R=>{const [v,nu]=R.p([[340,170],[340,680],[340,85],[1500,500],[1500,3000],[340,340]]);const l=v/nu;
+ return {q:`Жиілігі ${nu} Гц дыбыс толқыны жылдамдығы ${v} м/с ортада таралады. Толқын ұзындығы:`,...num(l,[v*nu,nu/v,l*2],'м'),h:['λ = v/ν'],s:`λ = ${v}/${nu} = ${fmt(l)} м`}});
+T(14,'B',R=>{const t=R.p([2,3,4,6]);const s=340*t/2;
+ return {q:`Эхо ${t} с-тан кейін естілді. Кедергіге дейінгі қашықтық (дыбыс жылдамдығы 340 м/с):`,...num(s,[340*t,340/t,s/2],'м'),h:['Дыбыс кедергіге дейін барып, қайтып келеді — жол екі есе.'],s:`s = vt/2 = 340·${t}/2 = ${s} м`}});
+T(14,'C',R=>{const m=R.p([0.1,0.4,1]),k=R.p([10,40,100]);const T_=2*Math.PI*Math.sqrt(m/k);
+ return {q:`Қатаңдығы ${k} Н/м серіппеге массасы ${fmt(m)} кг жүк ілінген. Тербеліс периоды (π ≈ 3,14):`,...num(T_,[2*Math.PI*Math.sqrt(k/m),Math.PI*Math.sqrt(m/k),T_*2],'с'),h:['T = 2π√(m/k)'],s:`T = 2·3,14·√(${fmt(m)}/${k}) = ${fmt(T_)} с`}});
+
+/* ---------- 15 ЭМ тербелістер ---------- */
+T(15,'B',R=>{const a=R.p([1,2,4,9]),b=R.p([1,4,9]);if(a===1&&b===1)return null;const r=Math.sqrt(a*b);
+ const ch=[];if(a>1)ch.push(`конденсатор сыйымдылығын ${a} есе`);if(b>1)ch.push(`катушка индуктивтілігін ${b} есе`);
+ return {q:`Тербелмелі контурдағы ${ch.join(', ')} арттырса, еркін тербелістер периоды:`,...ratioQ(r,[a*b,Math.sqrt(a/b),a+b]),h:['Томсон формуласы: T = 2π√(LC).'],s:`T ~ √(LC) → √(${a}·${b}) = ${fmt(r)} → ${ratioTxt(r)}`}});
+T(15,'A',R=>{const [w,txt]=R.p([[100,'100π'],[200,'200π'],[50,'50π'],[400,'400π']]);const nu=w/2;
+ return {q:`Айнымалы ток күші i = 5·sin(${txt}·t) (А) заңымен өзгереді. Токтың жиілігі:`,...num(nu,[w,2/w,w*Math.PI],'Гц'),h:['ω = 2πν'],s:`ν = ω/(2π) = ${txt}/(2π) = ${nu} Гц`}});
+T(15,'A',R=>{const nu=R.p([100,75,150,300,60]);const l=300/nu;
+ return {q:`Радиостанция ${nu} МГц жиілікте хабар таратады. Радиотолқынның ұзындығы (c = 3·10⁸ м/с):`,...num(l,[nu/300,l*1000,l*2],'м'),h:['λ = c/ν','1 МГц = 10⁶ Гц'],s:`λ = 3·10⁸/(${nu}·10⁶) = ${fmt(l)} м`}});
+T(15,'B',R=>{const Um=R.p([311,155.5,622]);const U=Math.round(Um/Math.SQRT2);
+ return {q:`Айнымалы кернеудің амплитудалық мәні ${fmt(Um)} В. Кернеудің әсерлік мәні шамамен:`,...num(U,[Um*Math.SQRT2,Um/2,Um],'В'),h:['Әсерлік мән: U = U_m/√2.'],s:`U = ${fmt(Um)}/1,41 ≈ ${fmt(U)} В`}});
+T(15,'B',R=>{const k=R.p([5,10,20]),U1=R.p([220,110]);const U2=U1/k;
+ return {q:`Трансформатордың бірінші орамындағы орам саны екіншісінен ${k} есе көп. Бірінші орамдағы кернеу ${U1} В болса, екінші орамдағы кернеу:`,...num(U2,[U1*k,U1,U2*2],'В'),h:['U₁/U₂ = N₁/N₂'],s:`U₂ = ${U1}/${k} = ${fmt(U2)} В (төмендеткіш трансформатор)`}});
+
+/* ---------- 16 Геометриялық оптика ---------- */
+T(16,'B',R=>{const [d,F]=R.p([[30,20],[60,20],[40,20],[15,10],[30,10],[50,25]]);const f=d*F/(d-F);
+ return {q:`Фокус аралығы ${F} см жинағыш линзадан ${d} см қашықтықта зат орналасқан. Кескіннің линзадан қашықтығы:`,...num(f,[d-F,d*F/(d+F),d+F],'см'),h:['Жұқа линза формуласы: 1/F = 1/d + 1/f.'],s:`1/f = 1/${F} − 1/${d} → f = dF/(d − F) = ${fmt(f)} см`}});
+T(16,'A',R=>{const F=R.p([10,20,25,50]);const D=100/F;
+ return {q:`Фокус аралығы ${F} см жинағыш линзаның оптикалық күші:`,...num(D,[1/F,F/100,D*2],'дптр'),h:['D = 1/F, F метрмен.'],s:`D = 1/${fmt(F/100)} = ${fmt(D)} дптр`}});
+T(16,'A',R=>{const n=R.p([1.5,2,2.4,1.25]);const v=3e8/n;
+ return {q:`Сыну көрсеткіші ${fmt(n)} ортадағы жарық жылдамдығы (c = 3·10⁸ м/с):`,...num(v,[3e8*n,3e8,v/2],'м/с'),h:['n = c/v'],s:`v = c/n = 3·10⁸/${fmt(n)} = ${fmt(v)} м/с`}});
+T(16,'A',R=>{const b=R.p([20,30,40,60,70]);const a=180-2*b;
+ return {q:`Түскен сәуле мен жазық айна беті арасындағы бұрыш ${b}°. Түскен және шағылған сәулелер арасындағы бұрыш:`,...num(a,[2*b,90-b,b],'°'),h:['Түсу бұрышы айнаға перпендикулярдан (нормальдан) өлшенеді.',`Түсу бұрышы = 90° − ${b}° = ${90-b}°`],s:`Сәулелер арасындағы бұрыш = 2·${90-b}° = ${a}°`}});
+T(16,'B',R=>{const [d,F]=R.p([[30,20],[60,20],[15,10],[30,10]]);const f=d*F/(d-F);const G_=f/d;
+ return {q:`Фокус аралығы ${F} см жинағыш линзадан ${d} см қашықтыққа зат қойылды. Линзаның сызықтық үлкейтуі:`,...num(G_,[d/f,f,G_*2],''),h:['Алдымен кескінге дейінгі қашықтықты табыңыз.','Γ = f/d'],s:`f = ${fmt(f)} см, Γ = ${fmt(f)}/${d} = ${fmt(G_)}`}});
+
+/* ---------- 17 Толқындық оптика ---------- */
+T(17,'B',R=>{const N=R.p([100,200,500]),l=R.p([400,500,600]);const s=l*N*1e-6;if(s>=1)return null;
+ return {q:`1 мм-де ${N} штрихы бар дифракциялық тор ${l} нм толқын ұзындықты жарықпен жарықтандырылды. Бірінші ретті максимум үшін sin φ:`,...num(s,[s*2,s/10,s*10],''),h:['d·sin φ = kλ','Тордың периоды: d = 1 мм / N.'],s:`d = 1/${N} мм = ${fmt(1e-3/N)} м; sin φ = λ/d = ${fmt(s)}`}});
+T(17,'C',R=>{const N=R.p([200,250,500]),l=R.p([400,500,800]);const d=1e6/N;const k=Math.floor(d/l-1e-9);
+ return {q:`Периоды 1/${N} мм дифракциялық торға ${l} нм толқын ұзындықты жарық перпендикуляр түседі. Байқалатын ең үлкен спектр реті:`,...num(k,[k+1,k*2,Math.max(1,k-1)],''),h:['sin φ ≤ 1, сондықтан k ≤ d/λ.'],s:`d/λ = ${fmt(d)} нм/${l} нм = ${fmt(d/l)} → k_max = ${k}`}});
+
+/* ---------- 18 Салыстырмалылық ---------- */
+T(18,'B',R=>{const m=R.p([1,2,5]);const E=m*1e-3*9e16;
+ return {q:`${m} г масса эквивалентті энергия (c = 3·10⁸ м/с):`,...num(E,[E*1000,m*1e-3*3e8,E/2],'Дж'),h:['E = mc², масса килограммен.'],s:`E = ${m}·10⁻³·9·10¹⁶ = ${fmt(E)} Дж`}});
+
+/* ---------- 19 Кванттық физика ---------- */
+T(19,'A',R=>{const l=R.p([620,310,248,496,413.3]);const E=1240/l;
+ return {q:`Толқын ұзындығы ${fmt(l)} нм фотонның энергиясы (hc ≈ 1240 эВ·нм):`,...num(E,[l/1240*1000,E*2,E/2],'эВ'),h:['E = hc/λ'],s:`E = 1240/${fmt(l)} = ${fmt(E)} эВ`}});
+T(19,'B',R=>{const E=R.p([4,5,6]),A=R.p([2,2.5,3]);const Ek=E-A;
+ return {q:`Энергиясы ${E} эВ фотондар шығу жұмысы ${fmt(A)} эВ металға түседі. Фотоэлектрондардың ең үлкен кинетикалық энергиясы:`,...num(Ek,[E+A,E/A,A],'эВ'),h:['Эйнштейн теңдеуі: hν = A + E_k.'],s:`E_k = ${E} − ${fmt(A)} = ${fmt(Ek)} эВ`}});
+T(19,'C',R=>{const E=R.p([4,5,6]),A=R.p([2,2.5,3]);const U=E-A;
+ return {q:`Энергиясы ${E} эВ фотондар шығу жұмысы ${fmt(A)} эВ металдан электрондарды шығарады. Тежеуші кернеу:`,...num(U,[E+A,E,A],'В'),h:['eU = E_k,max.','Электронвольтпен берілген энергия сан жағынан вольтпен өрнектелген кернеуге тең.'],s:`U = (hν − A)/e = ${fmt(U)} В`}});
+T(19,'B',R=>{const nu=R.p([3,5,6]);const E=6.6e-34*nu*1e14;
+ return {q:`Жиілігі ${nu}·10¹⁴ Гц жарық фотонының энергиясы (h = 6,6·10⁻³⁴ Дж·с):`,...num(E,[E*10,6.6e-34/(nu*1e14),E/2],'Дж'),h:['E = hν'],s:`E = 6,6·10⁻³⁴·${nu}·10¹⁴ = ${fmt(E)} Дж`}});
+
+/* ---------- 20 Атом және ядро ---------- */
+T(20,'B',R=>{const T_=R.p([2,5,8,10]),n=R.p([1,2,3,4]);const left=100/Math.pow(2,n);const askDec=R.f()<0.5;const ans=askDec?100-left:left;
+ return {q:`Радиоактивті изотоптың жартылай ыдырау периоды ${T_} тәулік. ${T_*n} тәуліктен кейін бастапқы ядролардың қанша пайызы ${askDec?'ыдырайды':'ыдырамай қалады'}?`,a:fmt(ans)+'%',d:R.f()<2?[50,75,25,87.5,12.5,93.75,6.25,62.5].filter(x=>x!==ans).sort((x,y)=>Math.abs(x-ans)-Math.abs(y-ans)).slice(0,3).map(x=>fmt(x)+'%'):[],h:['Әр жартылай ыдырау периодында ядролар саны 2 есе азаяды.',`${T_*n} тәулік = ${n} период`],s:`Қалғаны: 100%/2^${n} = ${fmt(left)}%, ыдырағаны: ${fmt(100-left)}%`}});
+T(20,'C',R=>{const [A,Z,el]=R.p([[238,92,'U'],[232,90,'Th'],[226,88,'Ra'],[210,84,'Po']]);const x=R.p([1,2,3]),y=R.p([0,1,2]);const A2=A-4*x,Z2=Z-2*x+y;
+ const f=(a,z)=>`A = ${a}, Z = ${z}`;const ws=[f(A-4*x,Z-2*x-y),f(A-2*x,Z-4*x+y),f(A-4*x-y,Z-2*x),f(A,Z-2*x+y),f(A-4*x,Z+2*x-y),f(A-4*x,Z-2*x+y+1),f(A-2*x,Z-x)].filter(s=>s!==f(A2,Z2));
+ return {q:`${sup(A)}${sub(Z)}${el} ядросы ${x} α-ыдырау және ${y} β⁻-ыдырау нәтижесінде түрленді. Түзілген ядроның массалық саны A және зарядтық саны Z:`,a:f(A2,Z2),d:[...new Set(ws)].slice(0,3),h:['α-ыдырау: A − 4, Z − 2.','β⁻-ыдырау: A өзгермейді, Z + 1.'],s:`A = ${A} − 4·${x} = ${A2}; Z = ${Z} − 2·${x} + ${y} = ${Z2}`}});
+T(20,'A',R=>{const [A,Z,el]=R.p([[238,92,'U'],[235,92,'U'],[56,26,'Fe'],[27,13,'Al'],[14,6,'C'],[131,53,'I'],[226,88,'Ra'],[197,79,'Au'],[40,20,'Ca']]);const N=A-Z;
+ return {q:`${el} элементінің ${sup(A)}${sub(Z)}${el} изотопы ядросындағы нейтрондар саны:`,...num(N,[A,Z,A+Z],''),h:['A — нуклондар (протон + нейтрон) саны, Z — протондар саны.'],s:`N = A − Z = ${A} − ${Z} = ${N}`}});
+T(20,'B',R=>{const [n1,n2]=R.p([[3,2],[2,1],[4,2],[3,1]]);const E=13.6*(1/(n2*n2)-1/(n1*n1));
+ return {q:`Сутегі атомындағы электрон ${n1}-ші энергетикалық деңгейден ${n2}-ші деңгейге өтті. Шығарылған фотон энергиясы (Eₙ = −13,6/n² эВ):`,...num(E,[13.6/(n1*n1),13.6/(n2*n2),13.6*(1/n2-1/n1)],'эВ'),h:['Шығарылған фотон энергиясы = деңгейлер энергияларының айырмасы.',`E${n1} = −13,6/${n1*n1} эВ, E${n2} = −13,6/${n2*n2} эВ`],s:`E = 13,6·(1/${n2*n2} − 1/${n1*n1}) = ${fmt(E)} эВ`}});
+
+/* ---------- Тұрақты (концептуалдық) сұрақтар ---------- */
+const C=[
+[0,'A','Жылдамдықтың SI жүйесіндегі өлшем бірлігі:','м/с',['км/сағ','м/с²','м'],'Жол (м) / уақыт (с).'],
+[0,'A','Бірқалыпты түзу сызықты қозғалыста үдеу:','нөлге тең',['тұрақты, нөлден өзгеше','уақыт өткен сайын артады','уақыт өткен сайын кемиді'],'Жылдамдық өзгермейді → a = 0.'],
+[0,'B','Еркін түсіп келе жатқан дененің жылдамдық графигі v(t):','координат басынан шығатын түзу',['абсциссаға параллель түзу','парабола','гипербола'],'v = gt — сызықтық тәуелділік.'],
+[0,'B','Шеңбер бойымен тұрақты модульді жылдамдықпен қозғалған дененің үдеуі қалай бағытталған?','шеңбер центріне қарай',['жанама бойымен','центрден сыртқа','үдеу жоқ'],'Центрге тартқыш үдеу.'],
+[1,'A','Инерция заңы — бұл Ньютонның:','I заңы',['II заңы','III заңы','бүкіләлемдік тартылыс заңы'],'I заң: сыртқы әсер болмаса, дене тыныштықта немесе бірқалыпты түзу қозғалыста болады.'],
+[1,'A','Күштің SI жүйесіндегі өлшем бірлігі:','Ньютон (Н)',['Джоуль (Дж)','Ватт (Вт)','Паскаль (Па)'],'1 Н = 1 кг·м/с².'],
+[1,'B','Жер серігі ішіндегі ғарышкер салмақсыздық күйінде болады, себебі:','ғарышкер мен серік бірдей үдеумен еркін түседі',['ғарышта ауырлық күші жоқ','ғарышкердің массасы нөлге тең','Жер мен Айдың тартылыс күштері теңеседі'],'Ауырлық күші бар, бірақ тірекке қысым жоқ.'],
+[1,'B','Ньютонның III заңы бойынша әсер мен қарсы әсер күштері:','әр түрлі денелерге түсірілген',['бір денеге түсірілген','бірін-бірі теңестіреді','модульдері әр түрлі'],'Сондықтан олар бірін-бірі теңестірмейді.'],
+[1,'A','Сырғанау үйкеліс күші тәуелді:','тірек реакциясы күшіне және үйкеліс коэффициентіне',['жанасу ауданына','дененің жылдамдығына','дененің көлеміне'],'F = μN.'],
+[2,'A','Дене айналмайтын болуы үшін:','барлық күш моменттерінің қосындысы нөлге тең',['барлық күштердің қосындысы нөлге тең','дененің массасы аз','күштер параллель'],'Моменттер ережесі.'],
+[3,'A','Тұйық жүйенің импульсі:','сақталады',['әрқашан артады','әрқашан кемиді','тек серпімді соқтығыста сақталады'],'Импульстің сақталу заңы.'],
+[3,'B','Серпімсіз соқтығыста:','импульс сақталады, кинетикалық энергия сақталмайды',['импульс та, кинетикалық энергия да сақталады','импульс сақталмайды, энергия сақталады','ештеңе сақталмайды'],'Энергияның бір бөлігі ішкі энергияға айналады.'],
+[3,'A','Қуаттың өлшем бірлігі:','Ватт (Вт)',['Джоуль (Дж)','Ньютон (Н)','Кулон (Кл)'],'1 Вт = 1 Дж/с.'],
+[3,'B','Жоғары лақтырылған дененің ең жоғары нүктесінде:','кинетикалық энергиясы нөлге тең, потенциалдық энергиясы максимал',['екі энергия да нөлге тең','кинетикалық энергиясы максимал','потенциалдық энергиясы нөлге тең'],'Ең жоғары нүктеде v = 0.'],
+[4,'A','Сұйыққа түсірілген қысымның барлық бағытта өзгеріссіз берілуі — бұл:','Паскаль заңы',['Архимед заңы','Бернулли заңы','Гук заңы'],'Гидравликалық машиналар осыған негізделген.'],
+[4,'B','Құбырдың тар жерінде сұйық ағысының жылдамдығы артады, ал қысымы:','кемиді',['артады','өзгермейді','нөлге тең болады'],'Бернулли заңы.'],
+[4,'A','Дене сұйықта батады, егер:','дененің тығыздығы сұйық тығыздығынан үлкен болса',['дененің көлемі үлкен болса','Архимед күші ауырлық күшінен үлкен болса','дененің массасы аз болса'],'ρ_дене > ρ_сұйық.'],
+[5,'A','Диффузия жылдамдығы температура артқанда:','артады',['кемиді','өзгермейді','алдымен артып, сосын кемиді'],'Молекулалар жылдамырақ қозғалады.'],
+[5,'B','Броундық қозғалыс дәлелдейді:','молекулалардың ретсіз жылулық қозғалысын',['атомның ядролық құрылысын','электрондардың бар екенін','газдың сығылмайтынын'],'Бөлшектерге молекулалардың соқтығысы.'],
+[5,'A','Авогадро тұрақтысы шамамен:','6·10²³ моль⁻¹',['1,38·10⁻²³ Дж/К','8,31 Дж/(моль·К)','1,6·10⁻¹⁹ Кл'],'Бір мольдегі бөлшектер саны.'],
+[6,'A','Тұрақты температурада өтетін процесс:','изотермиялық',['изобаралық','изохоралық','адиабаталық'],'T = const.'],
+[6,'B','Изохоралық процесте газдың қысымы абсолют температураға:','тура пропорционал',['кері пропорционал','тәуелсіз','квадратына пропорционал'],'Шарль заңы: p/T = const.'],
+[7,'B','Адиабаталық процесте:','сыртпен жылу алмасу болмайды',['температура тұрақты','көлем тұрақты','қысым тұрақты'],'Q = 0.'],
+[7,'A','Жылу берілу тәсілдері:','жылуөткізгіштік, конвекция, сәуле шығару',['диффузия, булану, балқу','жұмыс, қуат, энергия','үйкеліс, соқтығыс, деформация'],'Үш тәсіл.'],
+[7,'B','Вакуумда жылу тек қандай тәсілмен беріледі?','сәуле шығару',['конвекция','жылуөткізгіштік','конвекция мен жылуөткізгіштік'],'Күн энергиясы Жерге сәулемен жетеді.'],
+[7,'B','Изотермиялық ұлғаюда газға берілген жылу:','толығымен газдың жұмысына жұмсалады',['толығымен ішкі энергияны арттырады','нөлге тең','ішкі энергияны кемітеді'],'ΔU = 0 → Q = A′.'],
+[8,'A','Қатты денелердің кристалдық торы бар түрі:','кристалдық денелер',['аморфты денелер','сұйықтар','газдар'],'Аморфты денелерде реттілік жоқ.'],
+[8,'B','Сұйықтың беттік керілуі температура артқанда:','кемиді',['артады','өзгермейді','алдымен артады'],'Молекулалар арасындағы байланыс әлсірейді.'],
+[8,'A','Қайнау температурасы сыртқы қысым артқанда:','артады',['кемиді','өзгермейді','нөлге тең болады'],'Сондықтан тауда су төмен температурада қайнайды.'],
+[9,'A','Электр зарядының өлшем бірлігі:','Кулон (Кл)',['Ампер (А)','Вольт (В)','Фарад (Ф)'],'1 Кл = 1 А·с.'],
+[9,'A','Аттас зарядтар:','тебіледі',['тартылады','әсерлеспейді','бейтараптанады'],'Кулон заңы.'],
+[9,'B','Өткізгіш ішіндегі электростатикалық өрістің кернеулігі:','нөлге тең',['беттегіден үлкен','зарядқа тура пропорционал','шексіз'],'Зарядтар бетте орналасады.'],
+[9,'B','Жазық конденсатордың астарлары арасындағы қашықтықты арттырса, сыйымдылығы:','кемиді',['артады','өзгермейді','нөлге тең болады'],'C = εε₀S/d.'],
+[10,'A','Кернеуді өлшейтін құрал және оны қосу тәсілі:','вольтметр, параллель',['амперметр, тізбектей','вольтметр, тізбектей','амперметр, параллель'],'Амперметр тізбектей қосылады.'],
+[10,'B','Тізбектей қосылған өткізгіштерде бірдей болатын шама:','ток күші',['кернеу','кедергі','қуат'],'Параллельде — кернеу бірдей.'],
+[10,'A','Металдағы электр тогын тасымалдаушылар:','еркін электрондар',['иондар','протондар','кемтіктер'],'Металдарда — электрондық өткізгіштік.'],
+[11,'A','Электролиттердегі ток тасымалдаушылар:','оң және теріс иондар',['еркін электрондар','электрондар мен кемтіктер','протондар'],'Электролиттік диссоциация.'],
+[11,'B','Шалаөткізгіштің кедергісі температура артқанда:','кемиді',['артады','өзгермейді','нөлге тең болады'],'Еркін заряд тасымалдаушылар саны артады.'],
+[11,'B','p-типті шалаөткізгіштегі негізгі заряд тасымалдаушылар:','кемтіктер',['электрондар','иондар','протондар'],'Акцепторлық қоспа.'],
+[11,'A','Газдағы өзіндік емес разряд:','сыртқы ионизатор әсерінен ғана болады',['ионизаторсыз да жүреді','тек вакуумда болады','тек металдарда болады'],'Ионизатор алынса, ток тоқтайды.'],
+[12,'A','Магнит индукциясының өлшем бірлігі:','Тесла (Тл)',['Вебер (Вб)','Генри (Гн)','Фарад (Ф)'],'Вб — магнит ағынының бірлігі.'],
+[12,'B','Тогы бар өткізгішке магнит өрісі тарапынан әсер ететін күш:','Ампер күші',['Лоренц күші','Кулон күші','Архимед күші'],'Лоренц күші — қозғалыстағы зарядқа әсер.'],
+[12,'B','Ампер күшінің бағытын анықтау ережесі:','сол қол ережесі',['оң қол (бұрғы) ережесі','Ленц ережесі','моменттер ережесі'],'Сол қол ережесі.'],
+[13,'A','Электромагниттік индукция құбылысын ашқан:','М. Фарадей',['Х. Эрстед','А. Ампер','Г. Ом'],'1831 жыл.'],
+[13,'B','Индукциялық токтың бағыты анықталатын ереже:','Ленц ережесі',['сол қол ережесі','Кирхгоф ережесі','Паскаль заңы'],'Индукциялық ток өзін тудырған өзгеріске қарсы әсер етеді.'],
+[13,'A','Генератор жұмысы негізделген құбылыс:','электромагниттік индукция',['фотоэффект','электролиз','термоэлектрондық эмиссия'],'Механикалық энергия электр энергиясына айналады.'],
+[14,'A','Дыбыс вакуумда:','таралмайды',['жарық жылдамдығымен таралады','ауадағыдан жылдам таралады','тек жоғары жиілікте таралады'],'Дыбысқа серпімді орта қажет.'],
+[14,'B','Резонанс — бұл:','мәжбүр етуші күш жиілігі меншікті жиілікке тең болғанда амплитуданың күрт артуы',['тербелістің біртіндеп өшуі','толқынның шағылуы','толқынның кедергіні орап өтуі'],'ν_мәжб = ν₀.'],
+[14,'B','Дыбыстың биіктігі тәуелді:','тербеліс жиілігіне',['амплитудаға','таралу жылдамдығына','ортаның температурасына ғана'],'Қаттылық — амплитудаға.'],
+[14,'A','Адам құлағы еститін дыбыс жиіліктері:','20 Гц – 20 кГц',['0 – 20 Гц','20 кГц – 1 МГц','1 – 10 МГц'],'20 Гц-тен төмен — инфрадыбыс, 20 кГц-тен жоғары — ультрадыбыс.'],
+[15,'A','Электромагниттік толқындар:','көлденең толқындар',['бойлық толқындар','тек ортада таралады','вакуумда таралмайды'],'E және B векторлары таралу бағытына перпендикуляр.'],
+[15,'B','Электромагниттік толқындардың бар екенін тәжірибе жүзінде дәлелдеген:','Г. Герц',['Дж. Максвелл','А. Попов','М. Фарадей'],'Максвелл — теориялық болжаған.'],
+[15,'A','Тербелмелі контур құрамы:','конденсатор және катушка',['резистор және амперметр','ток көзі және шам','трансформатор және диод'],'LC-контур.'],
+[16,'A','Түсу бұрышы шағылу бұрышына:','тең',['үлкен','кіші','екі есе үлкен'],'Шағылу заңы.'],
+[16,'B','Толық ішкі шағылу байқалуы мүмкін, егер жарық:','оптикалық тығыздығы үлкен ортадан тығыздығы кіші ортаға өтсе',['ауадан суға өтсе','вакуумнан шыныға өтсе','кез келген жағдайда'],'Оптикалық талшықтарда қолданылады.'],
+[16,'B','Шашыратқыш линза әрқашан беретін кескін:','жалған, тура, кішірейтілген',['шын, төңкерілген, кішірейтілген','шын, тура, үлкейтілген','жалған, төңкерілген, үлкейтілген'],'Шашыратқыш линзаның кескіні — жалған.'],
+[16,'A','Жазық айнадағы кескін:','жалған, тура, өлшемі затқа тең',['шын, төңкерілген','шын, кішірейтілген','жалған, үлкейтілген'],'Айнадан затпен бірдей қашықтықта.'],
+[17,'B','Жарық толқындарының интерференциясы үшін қажетті шарт:','толқындар когерентті болуы керек',['толқындар әр түрлі жиілікте болуы керек','жарық ақ болуы керек','бір ғана толқын болуы керек'],'Жиіліктері бірдей, фазалар айырмасы тұрақты.'],
+[17,'B','Ақ жарықтың призмада спектрге жіктелуі:','дисперсия',['дифракция','интерференция','поляризация'],'Сыну көрсеткіші толқын ұзындығына тәуелді.'],
+[17,'B','Жарықтың көлденең толқын екенін дәлелдейтін құбылыс:','поляризация',['интерференция','дифракция','дисперсия'],'Тек көлденең толқындар поляризацияланады.'],
+[17,'A','Кемпірқосақ пайда болуының негізгі себебі:','жарық дисперсиясы',['жарық поляризациясы','фотоэффект','толық ішкі шағылу ғана'],'Тамшыларда ақ жарық жіктеледі.'],
+[18,'A','Салыстырмалылық теориясының постулаты бойынша вакуумдағы жарық жылдамдығы:','барлық инерциялық санақ жүйелерінде бірдей',['көзінің жылдамдығына тәуелді','бақылаушыға тәуелді','ортаға тәуелді емес, бірақ уақытқа тәуелді'],'c = 3·10⁸ м/с.'],
+[18,'B','Жарыққа жақын жылдамдықпен қозғалған дененің қозғалыс бағытындағы ұзындығы (тыныштықтағы бақылаушы үшін):','қысқарады',['ұзарады','өзгермейді','нөлге тең'],'Релятивистік ұзындық қысқаруы.'],
+[19,'A','Фотоэффект құбылысының теориясын жасаған:','А. Эйнштейн',['М. Планк','Н. Бор','Э. Резерфорд'],'1905 жыл.'],
+[19,'B','Фотоэлектрондардың максимал кинетикалық энергиясы тәуелді:','жарық жиілігіне',['жарық интенсивтілігіне','жарықтандыру уақытына','катод ауданына'],'Интенсивтілікке фотоэлектрондар саны тәуелді.'],
+[19,'B','Фотоэффекттің қызыл шекарасы — бұл:','фотоэффект әлі байқалатын ең кіші жиілік',['ең үлкен жиілік','ең үлкен толқын ұзындығы шегі жоқ','қызыл түсті жарық'],'hν_min = A.'],
+[20,'A','Атомның ядролық моделін ұсынған:','Э. Резерфорд',['Дж. Томсон','Н. Бор','Д. Менделеев'],'α-бөлшектердің шашырауы тәжірибесі.'],
+[20,'A','β⁻-сәулелер — бұл:','электрондар ағыны',['гелий ядроларының ағыны','электромагниттік толқындар','нейтрондар ағыны'],'α — гелий ядролары, γ — фотондар.'],
+[20,'B','Өтімділігі ең жоғары сәуле:','γ-сәуле',['α-сәуле','β-сәуле','бәрінің өтімділігі бірдей'],'α-ны қағаз парағы тоқтатады.'],
+[20,'B','Ядролық реакторда тізбекті реакцияны басқару үшін қолданылады:','бор немесе кадмий стерженьдері',['су буы','графит қана','уран стерженьдері'],'Олар нейтрондарды жұтады.'],
+[20,'B','Ядро нуклондары арасында әсер ететін күштер:','ядролық күштер (қысқа қашықтықта әсер етеді)',['гравитациялық күштер','тек Кулон күштері','магниттік күштер'],'~10⁻¹⁵ м қашықтықта.'],
+[21,'A','1 нанометр тең:','10⁻⁹ м',['10⁻⁶ м','10⁻³ м','10⁻¹² м'],'Нано — 10⁻⁹.'],
+[21,'B','Нанобөлшектердің қасиеттерінің ерекше болуының бір себебі:','беттік атомдар үлесі өте үлкен',['массасы өте үлкен','олар тек металдан тұрады','олардың температурасы жоғары'],'Беттің көлемге қатынасы артады.'],
+[21,'B','Көміртектің бір атом қалыңдығындағы қабаты:','графен',['алмаз','фуллерен','графит кристалы'],'Фуллерен — шар тәрізді молекула.'],
+[21,'A','Атомдарды көріп, жеке атомдарды жылжытуға мүмкіндік беретін құрал:','сканерлеуші туннельдік микроскоп',['оптикалық микроскоп','телескоп','спектроскоп'],'Нанотехнологияның негізгі құралы.'],
+[22,'A','Күн жүйесіндегі ең үлкен планета:','Юпитер',['Сатурн','Жер','Нептун'],'Газ алыбы.'],
+[22,'B','Хаббл заңы бойынша галактикалардың алыстау жылдамдығы:','оларға дейінгі қашықтыққа тура пропорционал',['қашықтыққа кері пропорционал','барлығында бірдей','нөлге тең'],'v = H·r — Ғаламның ұлғаюы.'],
+[22,'A','Жарық жылы — бұл:','жарықтың бір жылда жүретін қашықтығы',['уақыт бірлігі','жарық жылдамдығы','Күнге дейінгі қашықтық'],'≈ 9,46·10¹⁵ м.'],
+[22,'B','Жұлдыздар энергиясының негізгі көзі:','термоядролық синтез реакциялары',['химиялық жану','ядролардың бөлінуі','гравитациялық сығылу ғана'],'Сутегінің гелийге айналуы.'],
+[22,'B','Ғаламның пайда болуын түсіндіретін теория:','Үлкен жарылыс теориясы',['геоцентрлік жүйе','Бор теориясы','стационар Ғалам теориясы'],'Реликт сәуле — оның дәлелі.'],
+[22,'A','Астрономиялық бірлік (а.б.) — бұл:','Жерден Күнге дейінгі орташа қашықтық',['Жерден Айға дейінгі қашықтық','жарық жылы','Галактика диаметрі'],'≈ 1,5·10¹¹ м.'],
+
+[2,'A','Тепе-теңдіктегі денеге әсер ететін барлық күштердің тең әсерлі күші:','нөлге тең',['ең үлкен күшке тең','ауырлық күшіне тең','күштердің модульдерінің қосындысына тең'],'Тепе-теңдіктің бірінші шарты.'],
+[2,'B','Дененің орнықты тепе-теңдігі үшін ауырлық центрі:','мүмкін болатын ең төменгі орында болуы керек',['ең жоғары орында болуы керек','тірек нүктесінен тыс болуы керек','дененің шетінде болуы керек'],'Ауытқығанда дене бастапқы күйге оралады.'],
+[2,'A','Қозғалмайтын блок:','күштен ұтыс бермейді, күштің бағытын өзгертеді',['күштен 2 есе ұтыс береді','жұмыстан ұтыс береді','жолдан 2 есе ұтыс береді'],'Қозғалатын блок күштен 2 есе ұтыс береді.'],
+[2,'B','Механиканың «алтын ережесі» бойынша қарапайым механизмдер:','жұмыстан ұтыс бермейді',['жұмыстан 2 есе ұтыс береді','әрқашан күштен ұтыс береді','энергияны арттырады'],'Күштен қанша ұтсақ, жолдан сонша ұтыламыз.'],
+[0,'A','Траектория — бұл:','дененің қозғалыс кезінде сызатын сызығы',['дененің жүрген жолының ұзындығы','бастапқы және соңғы нүктені қосатын вектор','қозғалыс уақыты'],'Жол — траекторияның ұзындығы, орын ауыстыру — вектор.'],
+[0,'B','Тұйық шеңбер бойымен бір толық айналым жасаған дененің орын ауыстыруы:','нөлге тең',['шеңбер ұзындығына тең','диаметрге тең','радиусқа тең'],'Дене бастапқы нүктеге оралды.'],
+[3,'A','Жұмыс нөлге тең болады, егер күш орын ауыстыруға:','перпендикуляр болса',['параллель болса','қарама-қарсы болса','45° бұрыш жасаса'],'A = Fs·cos 90° = 0.'],
+[4,'B','Атмосфералық қысымды алғаш өлшеген ғалым:','Э. Торричелли',['Б. Паскаль','Архимед','И. Ньютон'],'Сынапты түтікпен, ~760 мм сын. бағ.'],
+[4,'A','Биіктікке көтерілген сайын атмосфералық қысым:','кемиді',['артады','өзгермейді','алдымен артып, сосын кемиді'],'Ауа қабаты жұқарады.'],
+[5,'B','Абсолют нөл температурасы:','−273 °C (0 К)',['0 °C','−100 °C','−373 °C'],'T = t + 273.'],
+[6,'B','Газды тұрақты қысымда қыздырса, оның көлемі:','артады',['кемиді','өзгермейді','нөлге тең болады'],'V/T = const.'],
+[8,'A','Кристалдық денелердің аморфты денелерден айырмашылығы:','белгілі балқу температурасы бар',['балқу температурасы жоқ','пішіні болмайды','әрқашан сұйық күйде болады'],'Аморфты денелер біртіндеп жұмсарады.'],
+[8,'B','Шық нүктесі — бұл:','ауадағы су буы қаныққан буға айналатын температура',['судың қайнау температурасы','мұздың балқу температурасы','ауаның ең жоғары температурасы'],'Шық нүктесінде φ = 100%.'],
+[9,'B','Диэлектрикті электр өрісіне енгізгенде өріс кернеулігі:','ε есе кемиді',['ε есе артады','өзгермейді','нөлге тең болады'],'ε — ортаның диэлектрлік өтімділігі.'],
+[9,'A','Электрометр арқылы анықтайды:','дененің зарядталғанын',['ток күшін','кедергіні','магнит индукциясын'],'Зарядталған дене жапырақшаларды ажыратады.'],
+[10,'B','Өткізгіштің кедергісі тәуелсіз:','өткізгіштегі ток күшіне',['ұзындығына','көлденең қимасының ауданына','заттың түріне'],'R = ρl/S — ток пен кернеуге тәуелді емес.'],
+[10,'A','Ток көзінің ЭҚК-інің өлшем бірлігі:','Вольт (В)',['Ампер (А)','Ом','Ватт (Вт)'],'ЭҚК — бөгде күштердің бірлік зарядқа жасайтын жұмысы.'],
+[11,'B','Асқын өткізгіштік құбылысы:','белгілі бір төмен температурада кедергінің нөлге тең болуы',['жоғары температурада кедергінің артуы','шалаөткізгіштің жарықтан ток өткізуі','газ разряды'],'Камерлинг-Оннес ашқан.'],
+[11,'A','Электролиз құбылысы қолданылады:','металдарды тазартуда және гальваностегияда',['дыбысты күшейтуде','айнымалы токты түрлендіруде','жарықты поляризациялауда'],'Электрод бетіне металл бөлінеді.'],
+[12,'A','Тогы бар өткізгіштің айналасында магнит өрісінің болатынын алғаш ашқан:','Х. Эрстед',['М. Фарадей','А. Ампер','Ш. Кулон'],'1820 жылғы тәжірибе.'],
+[12,'B','Магнит өрісі әсер етпейді:','тыныштықтағы зарядқа',['тогы бар өткізгішке','қозғалыстағы зарядқа','магнит тіліне'],'Лоренц күші F = qvB sin α, v = 0 болса F = 0.'],
+[13,'B','Трансформатордың жұмысы негізделген:','электромагниттік индукцияға',['фотоэффектке','электролизге','термоэлектрондық эмиссияға'],'Тек айнымалы токпен жұмыс істейді.'],
+[14,'B','Математикалық маятниктің тербеліс периоды тәуелсіз:','жүктің массасына',['жіптің ұзындығына','еркін түсу үдеуіне','ешнәрсеге тәуелді емес'],'T = 2π√(l/g).'],
+[14,'A','Көлденең толқында бөлшектер тербеледі:','толқынның таралу бағытына перпендикуляр',['таралу бағыты бойымен','шеңбер бойымен','мүлде тербелмейді'],'Бойлық толқында — бағыт бойымен.'],
+[15,'B','Электромагниттік толқындардың шкаласында толқын ұзындығы ең қысқа:','γ-сәуле',['радиотолқын','инфрақызыл сәуле','көрінетін жарық'],'Жиілігі ең үлкен.'],
+[16,'B','Жақыннан көргіштік түзетіледі:','шашыратқыш линзамен',['жинағыш линзамен','жазық айнамен','призмамен'],'Алыстан көргіштікте — жинағыш линза.'],
+[16,'A','Жарық вакуумнан шыныға өткенде оның жылдамдығы:','кемиді',['артады','өзгермейді','нөлге тең болады'],'v = c/n, n > 1.'],
+[17,'B','Сабын көпіршігінің түрлі-түсті болып көрінуі:','жұқа қабықшадағы интерференция',['дисперсия','поляризация','фотоэффект'],'Қабықшаның екі бетінен шағылған толқындар қосылады.'],
+[17,'A','Жарықтың кедергіні орап өтуі:','дифракция',['интерференция','дисперсия','шағылу'],'Кедергі өлшемі толқын ұзындығымен салыстырмалы болғанда байқалады.'],
+[18,'B','Жылдамдықпен қозғалған сағаттың жүрісі тыныштықтағы бақылаушы үшін:','баяулайды',['тездейді','өзгермейді','тоқтайды'],'Уақыттың релятивистік баяулауы.'],
+[18,'A','Арнайы салыстырмалылық теориясын жасаған:','А. Эйнштейн',['И. Ньютон','Г. Галилей','Н. Бор'],'1905 жыл.'],
+[19,'B','Жарықтың кванттық теориясының негізін қалаған:','М. Планк',['И. Ньютон','Х. Гюйгенс','Т. Юнг'],'1900 жыл, E = hν.'],
+[19,'A','Фотонның тыныштық массасы:','нөлге тең',['электрон массасына тең','протон массасына тең','шексіз үлкен'],'Фотон тек жарық жылдамдығымен қозғалады.'],
+[20,'A','Ядро құрамына кіреді:','протондар мен нейтрондар',['электрондар мен протондар','тек нейтрондар','электрондар мен нейтрондар'],'Нуклондар.'],
+[20,'B','Изотоптар — бұл ядроларында:','протондар саны бірдей, нейтрондар саны әр түрлі атомдар',['нейтрондар саны бірдей, протондар саны әр түрлі','массалық сандары бірдей','электрондар саны әр түрлі'],'Химиялық қасиеттері бірдей.'],
+[20,'B','Термоядролық реакция жүру үшін қажет:','өте жоғары температура',['өте төмен температура','баяу нейтрондар','кадмий стерженьдері'],'Ядролар Кулон тебілуін жеңуі керек.'],
+[21,'B','Фуллерен — бұл:','көміртек атомдарынан тұратын тұйық шар тәрізді молекула',['көміртектің бір атомдық жазық қабаты','металл нанобөлшек','кремний кристалы'],'C₆₀ — ең белгілі фуллерен.'],
+[21,'A','Нанотехнология жұмыс істейтін өлшемдер шамамен:','1–100 нм',['1–100 мм','1–100 мкм','1–100 м'],'Наноөлшемді аймақ.'],
+[22,'B','Біздің Галактика:','Құс жолы',['Андромеда','Үлкен Магеллан бұлты','Орион'],'Күн — Құс жолының бір жұлдызы.'],
+[22,'A','Күнге ең жақын планета:','Меркурий',['Шолпан','Жер','Марс'],'Меркурий, Шолпан, Жер, Марс...'],
+[22,'B','Жұлдыздың түсі негізінен тәуелді:','бетінің температурасына',['массасына ғана','Жерден қашықтығына','жасына ғана'],'Көк жұлдыздар — ыстық, қызыл жұлдыздар — салқынырақ.'],
+];
+C.forEach(([t,l,q,a,d,e])=>G.push({t,l,c:true,g:()=>({q,a,d,h:[],s:e})}));
+
+/* ---------- Бірнеше дұрыс жауапты тапсырмалар ---------- */
+const MULTI=[
+[0,'Векторлық шамаларды таңдаңыз:',['жылдамдық','үдеу','күш','импульс','орын ауыстыру'],['масса','уақыт','жол','энергия','температура']],
+[1,'Скаляр шамаларды таңдаңыз:',['масса','уақыт','энергия','температура','электр заряды'],['күш','жылдамдық','үдеу','импульс','кернеулік']],
+[3,'Энергияның өлшем бірліктерін таңдаңыз:',['Дж','эВ','кВт·сағ'],['Вт','Н','Па','Кл']],
+[0,'SI жүйесінің негізгі бірліктерін таңдаңыз:',['метр','килограмм','секунд','ампер','кельвин'],['ньютон','джоуль','вольт','паскаль','ватт']],
+[6,'Изотермиялық процеске тән:',['T = const','pV = const','ΔU = 0','Q = A′'],['V = const','A′ = 0','ΔU = Q']],
+[7,'Изохоралық процеске тән:',['V = const','газ жұмыс атқармайды','Q = ΔU','p/T = const'],['pV = const','ΔU = 0','Q = A′']],
+[15,'Электромагниттік толқындарға тән қасиеттер:',['көлденең толқын','вакуумда тарала алады','вакуумдағы жылдамдығы 3·10⁸ м/с','шағылады және сынады'],['бойлық толқын','тек серпімді ортада таралады','вакуумдағы жылдамдығы жиілікке тәуелді']],
+[14,'Ауадағы дыбыс толқындарына тән:',['бойлық толқын','вакуумда таралмайды','жылдамдығы ≈ 340 м/с'],['электромагниттік толқын','вакуумда таралады','жарықтан жылдам таралады']],
+[20,'α-сәулелерге тән қасиеттер:',['гелий ядроларының ағыны','оң зарядталған','өтімділігі ең аз'],['электрондар ағыны','заряды жоқ','өтімділігі γ-сәуледен жоғары']],
+[16,'Жинағыш линзадан 2F-тен алыс тұрған заттың кескіні:',['шын','төңкерілген','кішірейтілген'],['жалған','тура','үлкейтілген']],
+[16,'Жазық айнадағы кескін:',['жалған','тура','өлшемі затқа тең'],['шын','кішірейтілген','төңкерілген']],
+[11,'Шалаөткізгіштерге тән:',['температура артқанда кедергісі кемиді','электрондық және кемтіктік өткізгіштік бар','қоспалар өткізгіштікті күрт өзгертеді'],['температура артқанда кедергісі артады','ток тек иондар арқылы тасымалданады','абсолют нөлде жақсы өткізгіш']],
+[3,'Серпімсіз соқтығыста сақталатын шамалар (тұйық жүйе):',['импульс','толық энергия (ішкі энергияны қоса)'],['кинетикалық энергия','механикалық энергия','денелердің жылдамдықтары']],
+[1,'Ньютонның III заңы бойынша әсер және қарсы әсер күштері:',['модульдері тең','бағыттары қарама-қарсы','әр түрлі денелерге түсірілген','табиғаты бірдей'],['бір денеге түсірілген','бірін-бірі теңестіреді']],
+[7,'Ішкі энергияны өзгерту тәсілдері:',['жылу берілу','жұмыс атқару'],['денені биікке көтеру','дененің жылдамдығын арттыру','денені бір орыннан екіншісіне тасымалдау']],
+[10,'Параллель қосылған өткізгіштерге тән:',['кернеулер бірдей','жалпы ток тармақтардағы токтардың қосындысына тең','жалпы кедергі ең кіші кедергіден кіші'],['ток күштері әрқашан бірдей','жалпы кедергі кедергілердің қосындысына тең']],
+[19,'Фотоэффект заңдары:',['фототок күші жарық интенсивтілігіне тура пропорционал','фотоэлектрондардың E_k-сы жиілікке тәуелді','әр затта қызыл шекара бар'],['E_k жарық интенсивтілігіне тәуелді','кез келген жиілікте фотоэффект болады']],
+[9,'Электр сыйымдылығы өлшенетін бірлік және оның бөліктері:',['Ф','мкФ','пФ'],['Гн','Тл','Вб']],
+];
+
+/* ---------- Сәйкестендіру ---------- */
+const MATCH=[
+[0,'Физикалық шама мен оның өлшем бірлігін сәйкестендіріңіз:',[['Күш','Н'],['Қысым','Па'],['Қуат','Вт'],['Электр сыйымдылығы','Ф'],['Индуктивтілік','Гн'],['Магнит индукциясы','Тл'],['Магнит ағыны','Вб'],['Электр кедергісі','Ом'],['Жиілік','Гц'],['Оптикалық күш','дптр']]],
+[13,'Ғалым мен ашылған заңды (құбылысты) сәйкестендіріңіз:',[['Ньютон','Бүкіләлемдік тартылыс заңы'],['Кулон','Нүктелік зарядтардың өзара әсер заңы'],['Фарадей','Электромагниттік индукция'],['Ом','Тізбек бөлігіндегі ток күшінің заңы'],['Резерфорд','Атомның ядролық моделі'],['Архимед','Сұйықтың ығыстырушы күші'],['Паскаль','Сұйықтағы қысымның барлық бағытта бірдей берілуі'],['Гук','Серпімділік күшінің деформацияға пропорционалдығы'],['Беккерель','Радиоактивтілік'],['Хаббл','Галактикалардың алыстауы']]],
+[3,'Формула мен физикалық шаманы сәйкестендіріңіз:',[['p = mv','Импульс'],['E = mv²/2','Кинетикалық энергия'],['A = Fs·cos α','Механикалық жұмыс'],['P = A/t','Қуат'],['Q = cmΔt','Жылу мөлшері'],['I = q/t','Ток күші'],['R = ρl/S','Өткізгіш кедергісі'],['C = q/U','Электр сыйымдылығы'],['λ = v/ν','Толқын ұзындығы'],['E = hν','Фотон энергиясы']]],
+[10,'Өлшеуіш құрал мен ол өлшейтін шаманы сәйкестендіріңіз:',[['Амперметр','Ток күші'],['Вольтметр','Кернеу'],['Манометр','Газ қысымы'],['Барометр','Атмосфералық қысым'],['Динамометр','Күш'],['Гигрометр','Ауа ылғалдылығы'],['Термометр','Температура'],['Ареометр','Сұйық тығыздығы']]],
+[7,'Изопроцесс пен термодинамиканың I заңының түрін сәйкестендіріңіз:',[['Изотермиялық','Q = A′'],['Изохоралық','Q = ΔU'],['Изобаралық','Q = ΔU + A′'],['Адиабаталық','ΔU = −A′']]],
+[20,'Сәуле түрі мен оның табиғатын сәйкестендіріңіз:',[['α-сәуле','Гелий ядролары'],['β⁻-сәуле','Электрондар'],['γ-сәуле','Электромагниттік толқындар'],['Нейтрондық сәуле','Нейтрондар']]],
+[15,'Электромагниттік сәуле түрі мен оның қолданылуын сәйкестендіріңіз:',[['Радиотолқындар','Радио және ұялы байланыс'],['Инфрақызыл сәуле','Тепловизор'],['Ультракүлгін сәуле','Залалсыздандыру'],['Рентген сәулесі','Сүйектерді суретке түсіру']]],
+[7,'Құбылыс пен оның мысалын сәйкестендіріңіз:',[['Конвекция','Бөлмені батареямен жылыту'],['Диффузия','Иістің бөлмеге таралуы'],['Толық ішкі шағылу','Оптикалық талшық'],['Электромагниттік индукция','Генератордың жұмысы'],['Жылулық сәуле шығару','Күн энергиясының Жерге жетуі']]],
+];
+
+/* ---------- Контекстік тапсырмалар ---------- */
+const CTX=[
+{t:7,title:'Электр шәйнегі',text:'Қуаты 2 кВт электр шәйнегі 220 В желіге қосылған. Шәйнекке 20 °C температурадағы 1,5 л су құйылды. Судың меншікті жылу сыйымдылығы 4200 Дж/(кг·°C), тығыздығы 1000 кг/м³. Шәйнектің ПӘК-і 84%.',
+ qs:[['Шәйнектегі судың массасы:','1,5 кг',['15 кг','0,15 кг','150 кг'],'m = ρV = 1000·1,5·10⁻³ = 1,5 кг'],
+ ['Суды 100 °C-қа дейін қыздыруға қажетті жылу мөлшері:','504 кДж',['630 кДж','126 кДж','378 кДж'],'Q = cmΔt = 4200·1,5·80 = 504 000 Дж'],
+ ['Шәйнектегі ток күші шамамен:','9,1 А',['0,11 А','110 А','4,4 А'],'I = P/U = 2000/220 ≈ 9,1 А'],
+ ['Су қайнағанға дейінгі уақыт:','5 мин',['4,2 мин','6 мин','2,5 мин'],'t = Q/(ηP) = 504 000/(0,84·2000) = 300 с = 5 мин'],
+ ['Шәйнек қыздырғыш элементінің кедергісі:','24,2 Ом',['242 Ом','2,42 Ом','440 Ом'],'R = U²/P = 48 400/2000 = 24,2 Ом']]},
+{t:1,title:'Автомобильдің тежелуі',text:'Массасы 1 т автомобиль 72 км/сағ жылдамдықпен келе жатып, тежей бастады және тоқтады. Дөңгелектер мен жол арасындағы үйкеліс коэффициенті 0,5. g = 10 м/с².',
+ qs:[['Автомобильдің бастапқы жылдамдығы (м/с):','20 м/с',['72 м/с','7,2 м/с','36 м/с'],'72/3,6 = 20 м/с'],
+ ['Тежелу үдеуінің модулі:','5 м/с²',['0,5 м/с²','10 м/с²','50 м/с²'],'a = μg = 0,5·10 = 5 м/с²'],
+ ['Тоқтағанға дейінгі уақыт:','4 с',['2 с','8 с','14,4 с'],'t = v/a = 20/5 = 4 с'],
+ ['Тежелу жолы:','40 м',['80 м','20 м','400 м'],'s = v²/(2a) = 400/10 = 40 м'],
+ ['Үйкеліс күшінің жұмысы:','−200 кДж',['−400 кДж','200 Дж','−20 кДж'],'A = 0 − mv²/2 = −1000·400/2 = −200 000 Дж']]},
+{t:1,title:'Жасанды серік',text:'Жасанды серік Жер бетінен Жер радиусына тең биіктікте (h = R = 6400 км) шеңберлік орбитамен қозғалады. Жер бетіндегі еркін түсу үдеуі g = 10 м/с².',
+ qs:[['Орбита радиусы:','12 800 км',['6400 км','3200 км','25 600 км'],'r = R + h = 2R'],
+ ['Орбита биіктігіндегі еркін түсу үдеуі:','2,5 м/с²',['5 м/с²','10 м/с²','1,25 м/с²'],'g ~ 1/r²; r 2 есе → g 4 есе кем'],
+ ['Серіктің жылдамдығы шамамен:','5,7 км/с',['8 км/с','11,2 км/с','2,8 км/с'],'v = √(g′r) = √(2,5·1,28·10⁷) ≈ 5,7·10³ м/с'],
+ ['Айналу периоды шамамен:','4 сағ',['24 сағ','1,5 сағ','12 сағ'],'T = 2πr/v ≈ 2·3,14·1,28·10⁷/5,7·10³ ≈ 1,4·10⁴ с ≈ 4 сағ'],
+ ['Серік ішіндегі ғарышкер:','салмақсыздық күйінде болады',['салмағы 4 есе артады','салмағы өзгермейді','ауырлық күші әсер етпейді'],'Ғарышкер серікпен бірге еркін түседі; ауырлық күші бар, салмақ жоқ.']]},
+{t:20,title:'Йод-131',text:'Медицинада қолданылатын ¹³¹₅₃I изотопының жартылай ыдырау периоды 8 тәулік. Ол β⁻-ыдырауға ұшырайды. Зертханаға 200 мг йод-131 әкелінді.',
+ qs:[['Ядродағы протондар саны:','53',['131','78','184'],'Z = 53'],
+ ['Ядродағы нейтрондар саны:','78',['53','131','184'],'N = A − Z = 131 − 53 = 78'],
+ ['16 тәуліктен кейін ыдырамай қалған йод массасы:','50 мг',['100 мг','25 мг','150 мг'],'16 тәулік = 2 период: 200/4 = 50 мг'],
+ ['24 тәулікте ыдыраған йод массасы:','175 мг',['25 мг','150 мг','200 мг'],'3 период: қалғаны 25 мг, ыдырағаны 175 мг'],
+ ['β⁻-ыдыраудан кейін түзілген ядро:','¹³¹₅₄Xe',['¹³¹₅₂Te','¹²⁷₅₁Sb','¹³⁰₅₃I'],'β⁻: A өзгермейді, Z + 1 = 54 (ксенон)']]},
+{t:10,title:'Электр тізбегі',text:'ЭҚК-і 12 В, ішкі кедергісі 1 Ом ток көзіне кедергілері 3 Ом және 6 Ом екі резистор параллель қосылған.',
+ qs:[['Сыртқы тізбектің кедергісі:','2 Ом',['9 Ом','4,5 Ом','18 Ом'],'R = 3·6/(3+6) = 2 Ом'],
+ ['Тізбектегі жалпы ток күші:','4 А',['1,2 А','6 А','1,33 А'],'I = ε/(R + r) = 12/3 = 4 А'],
+ ['Ток көзінің қысқыштарындағы кернеу:','8 В',['12 В','4 В','10 В'],'U = IR = 4·2 = 8 В'],
+ ['6 Ом резистордағы ток күші:','1,33 А',['2,67 А','4 А','2 А'],'I₂ = U/R₂ = 8/6 ≈ 1,33 А'],
+ ['Қысқа тұйықталу тогы:','12 А',['4 А','6 А','1,33 А'],'I_қт = ε/r = 12/1 = 12 А']]},
+{t:6,title:'Әуе шары',text:'Көлемі 8,31 м³ жабық резеңке шарда 27 °C температурада 4 моль гелий бар (M = 4 г/моль). R = 8,31 Дж/(моль·К). Шарды күн сәулесімен 87 °C-қа дейін қыздырды, көлемі өзгермеді деп есептеңіз.',
+ qs:[['Гелийдің массасы:','16 г',['4 г','1 г','64 г'],'m = νM = 4·4 = 16 г'],
+ ['Бастапқы абсолют температура:','300 К',['27 К','246 К','273 К'],'T = 27 + 273 = 300 К'],
+ ['Бастапқы қысым:','1200 Па',['108 Па','12 Па','120 кПа'],'p = νRT/V = 4·8,31·300/8,31 = 1200 Па'],
+ ['Қыздырғаннан кейінгі қысым:','1440 Па',['3866 Па','1200 Па','1000 Па'],'Изохоралық: p₂ = p₁·360/300 = 1440 Па'],
+ ['Бұл процесте газ атқарған жұмыс:','0',['240 Дж','1440 Дж','−240 Дж'],'V = const → A′ = 0']]},
+
+{t:4,title:'Гидравликалық көтергіш',text:'Автосервистегі гидравликалық көтергіштің кіші поршенінің ауданы 5 см², үлкен поршенінің ауданы 500 см². Үлкен поршеньге массасы 1,2 т автомобиль қойылды. g = 10 м/с².',
+ qs:[['Автомобильдің салмағы:','12 кН',['1,2 кН','120 кН','12 Н'],'P = mg = 1200·10 = 12 000 Н'],
+ ['Поршеньдер аудандарының қатынасы S₂/S₁:','100',['10','1000','0,01'],'500/5 = 100'],
+ ['Автомобильді ұстап тұру үшін кіші поршеньге түсірілетін күш:','120 Н',['12 Н','1200 Н','12 кН'],'F₁ = F₂·S₁/S₂ = 12 000/100 = 120 Н'],
+ ['Майдағы қысым:','240 кПа',['24 кПа','2,4 МПа','2400 Па'],'p = F/S = 12 000/0,05 = 240 000 Па'],
+ ['Кіші поршень 20 см төмен түссе, автомобиль көтеріледі:','2 мм-ге',['20 см-ге','2 см-ге','0,2 мм-ге'],'Сұйық көлемі сақталады: h₂ = h₁·S₁/S₂ = 20 см/100 = 0,2 см']]},
+{t:16,title:'Фотоаппарат',text:'Фотоаппарат объективін фокус аралығы 5 см жұқа жинағыш линза деп есептеңіз. Фотограф объективтен 2,55 м қашықтықта тұрған биіктігі 1,7 м адамды суретке түсіреді.',
+ qs:[['Объективтің оптикалық күші:','20 дптр',['5 дптр','0,2 дптр','2 дптр'],'D = 1/F = 1/0,05 = 20 дптр'],
+ ['Кескін линзадан шамамен қандай қашықтықта шығады?','5,1 см',['5 см','2,6 см','10 см'],'1/f = 1/5 − 1/255 → f = 255·5/250 = 5,1 см'],
+ ['Кескіннің түрі:','шын, төңкерілген, кішірейтілген',['жалған, тура, үлкейтілген','шын, тура, кішірейтілген','жалған, төңкерілген, кішірейтілген'],'d > 2F'],
+ ['Сызықтық үлкейту:','0,02',['50','0,2','2'],'Γ = f/d = 5,1/255 = 0,02'],
+ ['Кескіннің биіктігі:','3,4 см',['34 см','1,7 см','0,34 см'],'H = 1,7 м·0,02 = 0,034 м']]},
+{t:19,title:'Фотоэлемент',text:'Шығу жұмысы 2 эВ цезий катодына толқын ұзындығы 310 нм ультракүлгін сәуле түседі. hc ≈ 1240 эВ·нм, 1 эВ = 1,6·10⁻¹⁹ Дж.',
+ qs:[['Фотон энергиясы:','4 эВ',['2 эВ','6 эВ','0,25 эВ'],'E = 1240/310 = 4 эВ'],
+ ['Фотоэлектрондардың максимал кинетикалық энергиясы:','2 эВ',['4 эВ','6 эВ','0,5 эВ'],'E_k = 4 − 2 = 2 эВ'],
+ ['Осы энергия джоульмен:','3,2·10⁻¹⁹ Дж',['1,6·10⁻¹⁹ Дж','6,4·10⁻¹⁹ Дж','2·10⁻¹⁹ Дж'],'2·1,6·10⁻¹⁹'],
+ ['Тежеуші кернеу:','2 В',['4 В','1 В','6 В'],'eU = E_k'],
+ ['Цезий үшін фотоэффекттің қызыл шекарасы (толқын ұзындығы):','620 нм',['310 нм','1240 нм','155 нм'],'λ_max = 1240/A = 1240/2 = 620 нм']]},
+{t:14,title:'Әткеншек',text:'Ұзындығы 2,5 м арқанға ілінген әткеншек кішкене амплитудамен тербеледі. Оны математикалық маятник деп есептеңіз. g = 10 м/с², π ≈ 3,14.',
+ qs:[['Тербеліс периоды:','3,14 с',['1,57 с','6,28 с','0,5 с'],'T = 2π√(2,5/10) = 2π·0,5 = 3,14 с'],
+ ['Тербеліс жиілігі шамамен:','0,32 Гц',['3,14 Гц','0,16 Гц','1 Гц'],'ν = 1/T ≈ 0,32 Гц'],
+ ['1 минуттағы тербеліс саны шамамен:','19',['60','10','38'],'N = 60/3,14 ≈ 19'],
+ ['Әткеншекке ауыр бала отырса (ұзындық өзгермейді), период:','өзгермейді',['артады','кемиді','екі есе артады'],'T массаға тәуелсіз'],
+ ['Арқанды 4 есе қысқартса, период:','2 есе кемиді',['4 есе кемиді','2 есе артады','өзгермейді'],'T ~ √l']]},
+];
+
+const FORMULAS=[
+['Кинематика',['v = s/t','v = v₀ + at','s = v₀t + at²/2','v² − v₀² = 2as','h = gt²/2','a_ц = v²/R','v = 2πR/T']],
+['Динамика',['F = ma','F_үйк = μN','F = kx (Гук)','F = Gm₁m₂/r²','P = m(g ± a)','v₁ = √(gR)']],
+['Статика',['M = F·d','F₁l₁ = F₂l₂']],
+['Сақталу заңдары',['p = mv','m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′','E_k = mv²/2','E_p = mgh','E_p = kx²/2','A = Fs·cos α','P = A/t = Fv','η = A_п/A_т']],
+['Сұйықтар мен газдар',['p = F/S','p = ρgh','F_A = ρ_с·g·V','F₁/S₁ = F₂/S₂']],
+['МКТ',['ν = m/M = N/N_A','p = (2/3)nĒ','Ē = (3/2)kT','T = t + 273','v = √(3RT/M)']],
+['Газ заңдары',['pV = νRT','p₁V₁ = p₂V₂ (T = const)','V/T = const (p = const)','p/T = const (V = const)']],
+['Термодинамика',['Q = cmΔt','Q = λm','Q = Lm','Q = qm (отын)','Q = ΔU + A′','A′ = pΔV','U = (3/2)νRT','η = (T₁ − T₂)/T₁']],
+['Электростатика',['F = k|q₁||q₂|/r²','E = F/q = k|q|/r²','A = qU','C = q/U','C = εε₀S/d','W = CU²/2','Параллель: C = C₁ + C₂','Тізбектей: 1/C = 1/C₁ + 1/C₂']],
+['Тұрақты ток',['I = q/t','I = U/R','I = ε/(R + r)','R = ρl/S','Тізбектей: R = R₁ + R₂','Параллель: 1/R = 1/R₁ + 1/R₂','P = UI = I²R = U²/R','Q = I²Rt','m = kIt (электролиз)']],
+['Магнетизм және индукция',['F_A = BIl·sin α','F_Л = qvB·sin α','R = mv/(qB)','Φ = BS·cos α','ε = −NΔΦ/Δt','ε = Blv','ε = −LΔI/Δt','W = LI²/2']],
+['Тербелістер мен толқындар',['T = t/N, ν = 1/T','ω = 2πν','T = 2π√(l/g)','T = 2π√(m/k)','T = 2π√(LC)','λ = v/ν = vT','U = U_m/√2','U₁/U₂ = N₁/N₂']],
+['Оптика',['α = β (шағылу)','n = c/v','sin α/sin β = n₂/n₁','1/F = 1/d + 1/f','D = 1/F','Γ = f/d','d·sin φ = kλ']],
+['Кванттық және ядро физикасы',['E = hν = hc/λ','hν = A + E_k','eU = E_k','N = N₀·2^(−t/T)','α: A − 4, Z − 2','β⁻: A, Z + 1','E = mc²','hν = E_n − E_k (Бор)']],
+];
+
+if(typeof module!=='undefined')module.exports={TOPICS,G,C,MULTI,MATCH,CTX,FORMULAS,mkR,fmt};
+
+/* ---------- Тақырып бойынша формулалар: [формула, атауы, бірлігі] ---------- */
+const TF=[
+[['v = s/t','Бірқалыпты қозғалыс жылдамдығы','м/с'],['a = (v − v₀)/t','Үдеу','м/с²'],['v = v₀ + at','Бірқалыпты үдемелі қозғалыстағы жылдамдық','м/с'],['s = v₀t + at²/2','Бірқалыпты үдемелі қозғалыстағы жол','м'],['s = (v² − v₀²)/(2a)','Уақыт берілмегендегі жол','м'],['h = gt²/2','Еркін түсу биіктігі','м'],['a = v²/R','Центрге тартқыш үдеу','м/с²'],['v = 2πR/T','Шеңбер бойымен қозғалыс жылдамдығы','м/с'],['ω = 2π/T','Бұрыштық жылдамдық','рад/с'],['v_орт = s_жалпы/t_жалпы','Орташа жылдамдық','м/с']],
+[['F = ma','Ньютонның II заңы','Н'],['F = kx','Серпімділік күші (Гук заңы)','Н'],['F = μN','Сырғанау үйкеліс күші','Н'],['F = Gm₁m₂/r²','Бүкіләлемдік тартылыс заңы','Н'],['F = mg','Ауырлық күші','Н'],['P = m(g + a)','Жоғары үдемелі қозғалғандағы салмақ','Н'],['v = √(gR)','Бірінші ғарыштық жылдамдық','м/с'],['g = GM/R²','Планетадағы еркін түсу үдеуі','м/с²']],
+[['M = Fd','Күш моменті','Н·м'],['F₁d₁ = F₂d₂','Тұтқаның тепе-теңдік шарты',''],['ΣF = 0','Тепе-теңдіктің бірінші шарты',''],['ΣM = 0','Моменттер ережесі (тепе-теңдіктің екінші шарты)','']],
+[['p = mv','Импульс','кг·м/с'],['FΔt = Δp','Күш импульсі','Н·с'],['E_k = mv²/2','Кинетикалық энергия','Дж'],['E_p = mgh','Ауырлық күшінің потенциалдық энергиясы','Дж'],['E_p = kx²/2','Серпімді деформацияның потенциалдық энергиясы','Дж'],['A = Fs·cos α','Механикалық жұмыс','Дж'],['P = A/t','Қуат','Вт'],['P = Fv','Қуат (жылдамдық арқылы)','Вт'],['η = A_п/A_т · 100%','Пайдалы әсер коэффициенті','%'],['m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′','Импульстің сақталу заңы','']],
+[['p = F/S','Қысым','Па'],['p = ρgh','Гидростатикалық қысым','Па'],['F_A = ρgV','Архимед күші','Н'],['F₁/S₁ = F₂/S₂','Гидравликалық пресс формуласы',''],['ρ = m/V','Тығыздық','кг/м³'],['p + ρv²/2 = const','Бернулли теңдеуі','']],
+[['ν = m/M','Зат мөлшері','моль'],['N = ν·N_A','Молекулалар саны',''],['m₀ = M/N_A','Бір молекуланың массасы','кг'],['n = N/V','Молекулалар концентрациясы','м⁻³'],['p = (2/3)nĒ','МКТ-ның негізгі теңдеуі','Па'],['Ē = (3/2)kT','Молекулалардың орташа кинетикалық энергиясы','Дж'],['p = nkT','Газ қысымы мен температура байланысы','Па'],['T = t + 273','Абсолют температура','К'],['v = √(3RT/M)','Молекулалардың орташа квадраттық жылдамдығы','м/с']],
+[['pV = νRT','Менделеев–Клапейрон теңдеуі',''],['pV = const','Бойль–Мариотт заңы (T = const)',''],['V/T = const','Гей-Люссак заңы (p = const)',''],['p/T = const','Шарль заңы (V = const)',''],['pV/T = const','Клапейрон теңдеуі','']],
+[['Q = cmΔt','Қыздыруға қажет жылу мөлшері','Дж'],['Q = λm','Балқу жылуы','Дж'],['Q = Lm','Булану жылуы','Дж'],['Q = qm','Отынның жану жылуы','Дж'],['Q = ΔU + A′','Термодинамиканың I заңы',''],['A′ = pΔV','Газдың изобаралық жұмысы','Дж'],['U = (3/2)νRT','Бір атомды идеал газдың ішкі энергиясы','Дж'],['η = (Q₁ − Q₂)/Q₁','Жылу қозғалтқышының ПӘК-і','%'],['η = (T₁ − T₂)/T₁','Карно циклінің ПӘК-і','%']],
+[['σ = F/S','Механикалық кернеу','Па'],['ε = Δl/l₀','Салыстырмалы ұзару',''],['σ = Eε','Гук заңы (кернеу арқылы)','Па'],['φ = p/p_қ · 100%','Ауаның салыстырмалы ылғалдылығы','%'],['F = σl','Беттік керілу күші','Н']],
+[['F = k|q₁||q₂|/r²','Кулон заңы','Н'],['E = F/q','Электр өрісінің кернеулігі','В/м'],['E = k|q|/r²','Нүктелік заряд өрісінің кернеулігі','В/м'],['φ = kq/r','Нүктелік заряд өрісінің потенциалы','В'],['A = qU','Электр өрісінің жұмысы','Дж'],['E = U/d','Біртекті өріс кернеулігі мен кернеу байланысы','В/м'],['C = q/U','Электр сыйымдылығы','Ф'],['C = εε₀S/d','Жазық конденсатордың сыйымдылығы','Ф'],['W = CU²/2','Конденсатор энергиясы','Дж']],
+[['I = q/t','Ток күші','А'],['I = U/R','Тізбек бөлігі үшін Ом заңы','А'],['I = ε/(R + r)','Толық тізбек үшін Ом заңы','А'],['R = ρl/S','Өткізгіш кедергісі','Ом'],['R = R₁ + R₂','Тізбектей қосылыстың кедергісі','Ом'],['1/R = 1/R₁ + 1/R₂','Параллель қосылыстың кедергісі',''],['A = UIt','Электр тогының жұмысы','Дж'],['P = UI','Электр тогының қуаты','Вт'],['Q = I²Rt','Джоуль–Ленц заңы','Дж'],['I_қт = ε/r','Қысқа тұйықталу тогы','А']],
+[['m = kIt','Фарадейдің I заңы (электролиз)','кг'],['k = M/(Fn)','Фарадейдің II заңы (электрохимиялық эквивалент)','кг/Кл'],['R = R₀(1 + αΔt)','Металл кедергісінің температураға тәуелділігі','Ом'],['I = nevS','Металдағы ток күші (электрондық теория)','А']],
+[['F = BIl·sin α','Ампер күші','Н'],['F = qvB·sin α','Лоренц күші','Н'],['R = mv/(qB)','Магнит өрісіндегі бөлшек траекториясының радиусы','м'],['B = F/(Il)','Магнит индукциясы','Тл'],['Φ = BS·cos α','Магнит ағыны','Вб'],['T = 2πm/(qB)','Магнит өрісіндегі бөлшектің айналу периоды','с']],
+[['ε = −ΔΦ/Δt','Электромагниттік индукция заңы','В'],['ε = −NΔΦ/Δt','N орамды катушкадағы индукция ЭҚК-і','В'],['ε = Blv·sin α','Қозғалыстағы өткізгіштегі индукция ЭҚК-і','В'],['Φ = LI','Магнит ағыны мен индуктивтілік байланысы','Вб'],['ε = −LΔI/Δt','Өздік индукция ЭҚК-і','В'],['W = LI²/2','Катушка магнит өрісінің энергиясы','Дж']],
+[['T = t/N','Тербеліс периоды','с'],['ν = 1/T','Тербеліс жиілігі','Гц'],['ω = 2πν','Циклдік жиілік','рад/с'],['T = 2π√(l/g)','Математикалық маятник периоды','с'],['T = 2π√(m/k)','Серіппелі маятник периоды','с'],['x = A·cos(ωt)','Гармоникалық тербеліс теңдеуі','м'],['λ = v/ν','Толқын ұзындығы','м'],['s = vt/2','Эхо бойынша кедергіге дейінгі қашықтық','м']],
+[['T = 2π√(LC)','Томсон формуласы','с'],['U = U_m/√2','Кернеудің әсерлік мәні','В'],['I = I_m/√2','Ток күшінің әсерлік мәні','А'],['X_L = ωL','Индуктивтік кедергі','Ом'],['X_C = 1/(ωC)','Сыйымдылық кедергі','Ом'],['U₁/U₂ = N₁/N₂','Трансформатордың трансформация коэффициенті',''],['λ = c/ν','Электромагниттік толқын ұзындығы','м'],['W = CU_m²/2 = LI_m²/2','Тербелмелі контурдың толық энергиясы','Дж']],
+[['α = β','Шағылу заңы',''],['sin α / sin β = n₂/n₁','Сыну заңы',''],['n = c/v','Абсолют сыну көрсеткіші',''],['sin α₀ = 1/n','Толық ішкі шағылудың шекті бұрышы',''],['1/F = 1/d + 1/f','Жұқа линза формуласы',''],['D = 1/F','Линзаның оптикалық күші','дптр'],['Γ = f/d','Линзаның сызықтық үлкейтуі','']],
+[['d·sin φ = kλ','Дифракциялық тор формуласы',''],['Δ = kλ','Интерференция максимумының шарты',''],['Δ = (2k + 1)λ/2','Интерференция минимумының шарты',''],['d = 1/N','Дифракциялық тордың периоды','м'],['tg α = n','Брюстер заңы','']],
+[['E = mc²','Масса мен энергияның байланысы','Дж'],['E₀ = m₀c²','Тыныштық энергиясы','Дж'],['l = l₀√(1 − v²/c²)','Ұзындықтың релятивистік қысқаруы','м'],['t = t₀/√(1 − v²/c²)','Уақыттың релятивистік баяулауы','с'],['v = (v₁ + v₂)/(1 + v₁v₂/c²)','Жылдамдықтарды релятивистік қосу','м/с']],
+[['E = hν','Фотон энергиясы','Дж'],['E = hc/λ','Фотон энергиясы (толқын ұзындығы арқылы)','Дж'],['p = h/λ','Фотон импульсі','кг·м/с'],['hν = A + mv²/2','Эйнштейннің фотоэффект теңдеуі',''],['eU = mv²/2','Тежеуші кернеу мен электрон энергиясы байланысы',''],['ν_min = A/h','Фотоэффекттің қызыл шекарасы','Гц']],
+[['N = A − Z','Ядродағы нейтрондар саны',''],['N = N₀·2^(−t/T)','Радиоактивті ыдырау заңы',''],['hν = E_k − E_n','Бордың жиілік ережесі',''],['E_n = −13,6/n² эВ','Сутегі атомының энергия деңгейлері','эВ'],['Δm = Zm_p + Nm_n − M_я','Ядроның масса ақауы','кг'],['E_б = Δm·c²','Ядроның байланыс энергиясы','Дж'],['A → A − 4, Z → Z − 2','α-ыдыраудағы ығысу ережесі',''],['A → A, Z → Z + 1','β⁻-ыдыраудағы ығысу ережесі','']],
+[['1 нм = 10⁻⁹ м','Нанометр',''],['S/V = 6/a','Текшенің бет ауданының көлеміне қатынасы',''],['S/V = 3/r','Шардың бет ауданының көлеміне қатынасы','']],
+[['v = H·r','Хаббл заңы','км/с'],['1 жарық жылы ≈ 9,46·10¹⁵ м','Жарық жылы',''],['1 а.б. ≈ 1,5·10¹¹ м','Астрономиялық бірлік',''],['T²/a³ = const','Кеплердің III заңы',''],['v₂ = √(2gR)','Екінші ғарыштық жылдамдық','м/с'],['1 пк ≈ 3,26 жарық жылы','Парсек','']],
+];
+if(typeof module!=='undefined')module.exports.TF=TF;
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let RNG=Math.random;
+const RND={f:()=>RNG(),i:(a,b)=>a+Math.floor(RNG()*(b-a+1)),p:a=>a[Math.floor(RNG()*a.length)]};
+function seeded(v){const r=mkR(((v*2654435761)^0x9e3779b9)>>>0||7);for(let i=0;i<25;i++)r.f();return r.f}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=RNG()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const L='ABCDEF';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let stats=store.get('fz-stats',{});
+function rec(t,ok){stats=store.get('fz-stats',{});const s=stats[t]||{n:0,k:0};s.n++;if(ok)s.k++;stats[t]=s;store.set('fz-stats',stats)}
+
+/* ---- тапсырма жасау ---- */
+function single(g){for(let i=0;i<20;i++){const o=g.g(RND);if(o)return {kind:'s',t:g.t,l:g.l,q:o.q,opts:shuf([o.a,...o.d]),a:o.a,h:o.h||[],s:o.s||''}}return null}
+function pickSingle(filter){const pool=G.filter(filter);for(let i=0;i<30;i++){const x=single(RND.p(pool));if(x)return x}}
+function multi(m){const [t,q,cor,wr]=m;const k=Math.min(cor.length,RND.i(1,3));const c=shuf(cor).slice(0,Math.max(1,k));const w=shuf(wr).slice(0,Math.min(wr.length,6-c.length));
+ const opts=shuf(c.concat(w));return {kind:'m',t,l:'B',q,opts,cor:opts.map(o=>c.includes(o)),h:['Әр нұсқаны жеке тексеріңіз: дұрыс жауап бір немесе бірнеше болуы мүмкін.'],s:'Дұрыс: '+c.join('; ')}}
+function match(m){const [t,q,pairs]=m;const ch=shuf(pairs).slice(0,4);const use=ch.slice(0,3);const rights=shuf(ch.map(p=>p[1]));
+ return {kind:'x',t,l:'B',q,lefts:use.map(p=>p[0]),rights,ans:use.map(p=>rights.indexOf(p[1])),h:['Алдымен өзіңізге ең сенімді жұпты табыңыз, қалғаны оңайлайды.'],s:use.map(p=>p[0]+' → '+p[1]).join('\n')}}
+function ctxSet(c){return c.qs.map((x,i)=>({kind:'s',t:c.t,l:i<2?'A':i<4?'B':'C',ctx:c.text,ctt:c.title,q:x[0],opts:shuf([x[1],...x[2]]),a:x[1],h:[],s:x[3]}))}
+
+/* ---- тапсырманы көрсету (ортақ) ---- */
+function render(el,it,opt){
+ // opt: {mode:'prac'|'mock'|'review', resp, onAns, hintsShown}
+ const r=opt.resp;const locked=opt.mode==='review'||(opt.mode==='prac'&&r&&r.done);
+ let h=`<div class="card"><div><span class="tag l">${it.l}</span><span class="tag">${esc(TOPICS[it.t])}</span><span class="tag">${it.kind==='m'?'Бір немесе бірнеше дұрыс жауап':it.kind==='x'?'Сәйкестендіру':it.ctx?'Контекстік':'Бір дұрыс жауап'}</span></div>`;
+ if(it.ctx)h+=`<div class="ctx"><b>${esc(it.ctt)}</b><br>${esc(it.ctx)}</div>`;
+ h+=`<p class="q">${esc(it.q)}</p>`;
+ if(it.kind==='s'||it.kind==='m'){
+  h+='<div class="opts">'+it.opts.map((o,i)=>{let c='';const sel=r&&r.sel&&r.sel.includes(i);
+   if(locked){const good=it.kind==='s'?o===it.a:it.cor[i];if(good)c='ok';else if(sel)c='bad'}else if(sel)c='sel';
+   return `<button class="opt ${c}" data-i="${i}" ${locked?'disabled':''}><b>${L[i]}</b><span>${esc(o)}</span></button>`}).join('')+'</div>';
+  if(it.kind==='m'&&!locked)h+=`<div class="row" style="margin-top:10px"><button class="btn main" id="mOk" ${r&&r.sel&&r.sel.length?'':'disabled'}>Жауапты бекіту</button><span class="mute">Бірнеше нұсқаны белгілеуге болады</span></div>`;
+ }else{
+  h+='<div class="match">'+it.lefts.map((lf,i)=>{const v=r&&r.sel?r.sel[i]:-1;let st='';if(locked)st=v===it.ans[i]?'ok':'bad';
+   return `<div class="mr"><span>${i+1}. ${esc(lf)}</span><select data-i="${i}" ${locked?'disabled':''} class="${st}" aria-label="${i+1} жұп">${['<option value="-1">—</option>'].concat(it.rights.map((_,j)=>`<option value="${j}" ${v===j?'selected':''}>${L[j]}</option>`)).join('')}</select></div>`}).join('')+'</div>';
+  h+='<ul class="rights">'+it.rights.map((x,j)=>`<li><b>${L[j]}</b> — ${esc(x)}</li>`).join('')+'</ul>';
+  if(!locked)h+=`<div class="row" style="margin-top:10px"><button class="btn main" id="xOk">Жауапты бекіту</button></div>`;
+ }
+ const hs=opt.hintsShown||0;
+ if(it.h.length&&opt.mode!=='mock'){for(let k=0;k<Math.min(hs,it.h.length);k++)h+=`<div class="hint"><i>${k+1}-кеңес</i>${esc(it.h[k])}</div>`}
+ if(locked){const sc=score(it,r);h+=`<div class="verdict ${sc.full?'ok':'bad'}">${sc.full?'Дұрыс!':sc.pts>0?'Жартылай дұрыс ('+sc.pts+' балл)':'Қате.'}${it.kind==='s'&&!sc.full?' Дұрыс жауап: '+esc(it.a):''}</div><div class="sol">${esc(it.s)}</div>`}
+ h+=opt.footer||'';h+='</div>';el.innerHTML=h;
+ if(!locked){
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>opt.onPick(+b.dataset.i));
+  const m=el.querySelector('#mOk');if(m)m.onclick=()=>opt.onSubmit();
+  el.querySelectorAll('.match select').forEach(s=>s.onchange=()=>opt.onSel(+s.dataset.i,+s.value));
+  const x=el.querySelector('#xOk');if(x)x.onclick=()=>opt.onSubmit();
+ }
+}
+function score(it,r){if(!r||!r.sel)return {pts:0,max:it.kind==='s'?1:2,full:false};
+ if(it.kind==='s'){const ok=r.sel.length===1&&it.opts[r.sel[0]]===it.a;return {pts:ok?1:0,max:1,full:ok}}
+ if(it.kind==='m'){let err=0;it.cor.forEach((c,i)=>{if(c!==r.sel.includes(i))err++});return {pts:err===0?2:err===1?1:0,max:2,full:err===0}}
+ let good=0;it.ans.forEach((a,i)=>{if(r.sel[i]===a)good++});return {pts:good===3?2:good===2?1:0,max:2,full:good===3}}
+
+/* ---- ЖАТТЫҒУ ---- */
+const P={it:null,resp:null,hs:0,topic:'all',type:'s',n:0,k:0};
+function weakTopics(){const arr=TOPICS.map((_,t)=>{const s=stats[t];return {t,v:s&&s.n>=3?s.k/s.n:0.5}}).sort((a,b)=>a.v-b.v);return arr.slice(0,5).map(x=>x.t)}
+function nextPrac(){
+ const tp=P.topic,ty=P.type;let tf;
+ if(tp==='all')tf=()=>true;else if(tp==='weak'){const w=weakTopics();tf=g=>w.includes(g.t)}else tf=g=>g.t===+tp;
+ let it=null;
+ if(ty==='s'){it=pickSingle(g=>tf(g))||pickSingle(()=>true)}
+ else if(ty==='m'){const pool=MULTI.filter(m=>tp==='all'||tp==='weak'||m[0]===+tp);it=multi(RND.p(pool.length?pool:MULTI))}
+ else if(ty==='x'){const pool=MATCH.filter(m=>tp==='all'||tp==='weak'||m[0]===+tp);it=match(RND.p(pool.length?pool:MATCH))}
+ else{const c=RND.p(CTX);const set=ctxSet(c);it=set[RND.i(0,4)]}
+ P.it=it;P.resp={sel:[],done:false};P.hs=0;drawPrac();
+}
+function drawPrac(){
+ const el=$('prac');
+ if(!el.dataset.init){el.dataset.init=1;el.innerHTML=`<div class="row"><select id="pTopic" aria-label="Тақырып"><option value="all">Барлық тақырыптар</option><option value="weak">Менің әлсіз тақырыптарым</option>${TOPICS.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('')}</select>
+ <select id="pType" aria-label="Тапсырма түрі" style="flex:0 1 230px"><option value="s">Бір дұрыс жауапты</option><option value="m">Бірнеше дұрыс жауапты</option><option value="x">Сәйкестендіру</option><option value="c">Контекстік</option></select></div>
+ <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute" id="pScore"></span><span class="mute">Алдымен өзіңіз шешіп көріңіз, қиналсаңыз кеңесті ашыңыз</span></div><div id="pCard"></div>`;
+  $('pTopic').onchange=e=>{P.topic=e.target.value;nextPrac()};$('pType').onchange=e=>{P.type=e.target.value;nextPrac()};}
+ const it=P.it,r=P.resp;
+ const foot=`<div class="row" style="margin-top:14px;justify-content:space-between">${!r.done&&it.h.length&&P.hs<it.h.length?`<button class="btn" id="pHint">Кеңес (${P.hs+1}/${it.h.length})</button>`:'<span></span>'}<button class="btn" id="pF">Подсказка: формулалар</button><button class="btn ${r.done?'main':''}" id="pNext">${r.done?'Келесі тапсырма →':'Өткізіп жіберу'}</button></div>`;
+ render($('pCard'),it,{mode:'prac',resp:r,hintsShown:P.hs,footer:foot,
+  onPick:i=>{if(it.kind==='s'){r.sel=[i];finishPrac()}else{const k=r.sel.indexOf(i);k>=0?r.sel.splice(k,1):r.sel.push(i);drawPrac()}},
+  onSubmit:()=>{if(it.kind==='x'&&r.sel.length<3)r.sel=[0,1,2].map(i=>r.sel[i]===undefined?-1:r.sel[i]);finishPrac()},
+  onSel:(i,v)=>{r.sel[i]=v}});
+ const hb=$('pHint');if(hb)hb.onclick=()=>{P.hs++;drawPrac()};
+ $('pNext').onclick=nextPrac;$('pF').onclick=()=>openFormulas(it.t,'Подсказка');
+ $('pScore').textContent=P.n?`Осы жолы: ${P.k} / ${P.n} дұрыс`:'';
+}
+function finishPrac(){const r=P.resp;r.done=true;const sc=score(P.it,r);if(!sc.full&&window.fzReal)fzReal.addGen(P.it,r,'Жаттығу');P.n++;if(sc.full)P.k++;rec(P.it.t,sc.full);drawPrac()}
+
+/* ---- СЫНАҚ ---- */
+const M={items:null,resp:[],cur:0,t0:0,done:false,timer:null,v:0};
+const NV=50;
+function buildMock(v){
+ if(!v)v=1+Math.floor(Math.random()*NV);M.v=v;RNG=seeded(v);
+ const need={A:13,B:8,C:4};const items=[];const usedG=new Set();const usedT={};
+ for(const lv of ['C','B','A']){let tries=0;while(need[lv]>0&&tries<400){tries++;const cand=G.filter((g,gi)=>g.l===lv&&!usedG.has(gi)&&(usedT[g.t]||0)<2);if(!cand.length)break;const g=RND.p(cand);const gi=G.indexOf(g);const x=single(g);if(!x)continue;usedG.add(gi);usedT[g.t]=(usedT[g.t]||0)+1;items.push(x);need[lv]--}}
+ const singles=shuf(items).slice(0,25);
+ const ctx=ctxSet(RND.p(CTX));
+ const mul=shuf(MULTI).slice(0,5).map(multi);
+ const mat=shuf(MATCH).slice(0,5).map(match);
+ M.items=singles.concat(ctx,mul,mat);M.hint=0;RNG=Math.random;M.resp=M.items.map(()=>({sel:[]}));M.cur=0;M.done=false;M.t0=Date.now();
+ clearInterval(M.timer);M.timer=setInterval(tick,1000);drawMock();
+}
+window.fzGen={resume(){const r=store.get('fz-gen-run',null);if(!r)return false;buildMock(r.v);if(r.resp&&r.resp.length===M.resp.length)M.resp=r.resp;M.cur=r.cur||0;M.t0=Date.now()-(r.el||0);drawMock();return true}};
+function bestOf(v){const hs=store.get('fz-mocks',[]).filter(x=>x.v===v);return hs.length?Math.max(...hs.map(x=>x.p)):null}
+function tick(){const el=$('mTime');if(!el||M.done)return;const s=Math.floor((Date.now()-M.t0)/1000);el.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function mockTotal(){let p=0,mx=0;M.items.forEach((it,i)=>{const s=score(it,M.resp[i].sel.length?M.resp[i]:null);p+=s.pts;mx+=s.max});return {p,mx}}
+function drawMock(){
+ const el=$('mock');if(M.items&&!M.done)store.set('fz-gen-run',{v:M.v,resp:M.resp,cur:M.cur,el:Date.now()-M.t0});
+ if(!M.items){el.innerHTML=`<div id="realBox"></div><div class="card plain"><h2 style="margin-top:0">40 тапсырмалық сынақ</h2><p>Құрылымы ҰБТ спецификациясындағыдай:</p><ol class="steps"><li>1–25: бір дұрыс жауапты тапсырмалар (1 балл)</li><li>26–30: бір контекст бойынша 5 тапсырма (1 балл)</li><li>31–35: бір немесе бірнеше дұрыс жауапты тапсырмалар (2 балл)</li><li>36–40: сәйкестендіру тапсырмалары (2 балл)</li></ol><p>Ең жоғары балл: 50. Қиындығы: базалық (A), орта (B) және жоғары (C) деңгей аралас. Сынақ кезінде кеңес берілмейді. Шешімдерін соңында көресіз.</p><div class="row"><select id="mVar" aria-label="Нұсқа" style="flex:0 1 220px"><option value="0">Кездейсоқ нұсқа</option>${Array.from({length:NV},(_,i)=>{const b=bestOf(i+1);return `<option value="${i+1}">${i+1}-нұсқа${b!==null?' · ең жақсы: '+b+'/50':''}</option>`}).join('')}</select><button class="btn main" id="mGo">Сынақты бастау</button></div><p class="mute">${NV} нұсқа бар. Әр нөмірлі нұсқа әрдайым бірдей тапсырмалармен ашылады, сондықтан оны кейін қайта тапсырып, нәтижені салыстыра аласыз.</p></div>`;$('mGo').onclick=()=>buildMock(+$('mVar').value);if(window.fzReal)fzReal.mount($('realBox'));return}
+ const it=M.items[M.cur],r=M.resp[M.cur];
+ const navh='<div class="nav40">'+M.items.map((x,i)=>{let c='';if(M.done){const s=score(x,M.resp[i].sel.length?M.resp[i]:null);c=s.full?'r-ok':s.pts>0?'r-half':'r-bad'}else if(M.resp[i].sel.length&&M.resp[i].sel.some(v=>v>=0))c='done';return `<button class="${c} ${i===M.cur?'cur':''}" data-i="${i}">${i+1}</button>`}).join('')+'</div>';
+ let head='';
+ if(M.done){const {p,mx}=mockTotal();const byT={};M.items.forEach((x,i)=>{const s=score(x,M.resp[i].sel.length?M.resp[i]:null);const b=byT[x.t]||{p:0,m:0};b.p+=s.pts;b.m+=s.max;byT[x.t]=b});
+  const weak=Object.entries(byT).filter(([t,b])=>b.p<b.m).sort((a,b)=>a[1].p/a[1].m-b[1].p/b[1].m).slice(0,4).map(([t])=>TOPICS[t]);
+  head=`<div class="card plain"><div class="row" style="justify-content:space-between"><div><div class="mute">Нәтиже</div><div class="big">${p} / ${mx}</div></div><div class="mute">${M.v}-нұсқа · Уақыт: ${esc(M.time)}${M.hint?'<br>Подсказка: '+M.hint+' рет':''}</div></div>${weak.length?`<p>Қайталауды қажет ететін тақырыптар: <b>${weak.map(esc).join(', ')}</b>. Оларды «Жаттығу» бөлімінен таңдап, кеңеспен шешіп көріңіз.</p>`:'<p>Барлық тақырып бойынша толық балл!</p>'}<p class="mute">Төмендегі нөмірлерді басып, әр тапсырманың шешімін қараңыз. Жасыл — дұрыс, сары — жартылай, қызыл — қате.</p><div class="row"><button class="btn main" id="mNew">Басқа нұсқа таңдау</button></div></div>`}
+ else head=`<div class="row" style="justify-content:space-between;margin-top:4px"><b>${M.v}-нұсқа</b><span class="timer">⏱ <span id="mTime">00:00</span></span><button class="btn" id="mEnd">Сынақты аяқтау</button></div>`;
+ el.innerHTML=head+navh+'<div id="mCard"></div>';
+ const foot=`<div class="row" style="margin-top:14px;justify-content:space-between"><button class="btn" id="mPrev" ${M.cur===0?'disabled':''}>← Артқа</button><span class="mute">${M.cur+1} / 40</span>${M.done?'':'<button class="btn" id="mF">Подсказка</button>'}<button class="btn main" id="mNext" ${M.cur===39?'disabled':''}>Келесі →</button></div>`;
+ render($('mCard'),it,{mode:M.done?'review':'mock',resp:r,footer:foot,
+  onPick:i=>{if(it.kind==='s')r.sel=[i];else{const k=r.sel.indexOf(i);k>=0?r.sel.splice(k,1):r.sel.push(i)}drawMock()},
+  onSubmit:()=>{if(M.cur<39){M.cur++;drawMock()}},onSel:(i,v)=>{while(r.sel.length<3)r.sel.push(-1);r.sel[i]=v}});
+ el.querySelectorAll('.nav40 button').forEach(b=>b.onclick=()=>{M.cur=+b.dataset.i;drawMock()});
+ $('mPrev').onclick=()=>{M.cur--;drawMock()};const mf=$('mF');if(mf)mf.onclick=()=>{M.hint=(M.hint||0)+1;openFormulas(it.t,'Подсказка')};$('mNext').onclick=()=>{M.cur++;drawMock()};
+ const e=$('mEnd');if(e)e.onclick=endMock;const n=$('mNew');if(n)n.onclick=()=>{M.items=null;drawMock()};tick();
+}
+function endMock(){const left=M.resp.filter(r=>!r.sel.length||!r.sel.some(v=>v>=0)).length;
+ const box=document.createElement('div');box.className='card plain';box.innerHTML=`<p>${left?`Жауапсыз ${left} тапсырма қалды. `:''}Сынақты аяқтайсыз ба?</p><div class="row"><button class="btn main" id="yEnd">Иә, аяқтау</button><button class="btn" id="nEnd">Жалғастыру</button></div>`;
+ $('mCard').prepend(box);$('nEnd').onclick=()=>box.remove();
+ $('yEnd').onclick=()=>{M.done=true;clearInterval(M.timer);const s=Math.floor((Date.now()-M.t0)/1000);M.time=`${Math.floor(s/60)} мин ${s%60} с`;
+  M.items.forEach((x,i)=>{const sc=score(x,M.resp[i].sel.length?M.resp[i]:null);rec(x.t,sc.full);if(!sc.full&&window.fzReal)fzReal.addGen(x,M.resp[i],M.v+'-нұсқа (құрастырылған сынақ)')});
+  const {p,mx}=mockTotal();try{localStorage.removeItem('fz-gen-run')}catch(e){}const hist=store.get('fz-mocks',[]);hist.push({d:new Date().toISOString().slice(0,10),p,mx,v:M.v,gen:1,ts:Date.now()});store.set('fz-mocks',hist.slice(-30));M.cur=0;drawMock();window.scrollTo(0,0)}}
+
+/* ---- ФОРМУЛАЛАР ---- */
+function ftable(t){return `<table class="ftab"><tbody>${TF[t].map(([f,n,u])=>`<tr><td>${esc(f)}</td><td>${esc(n)}</td><td>${u?'['+esc(u)+']':''}</td></tr>`).join('')}</tbody></table>`}
+let lastFocus=null;
+function openModal(title,html){lastFocus=document.activeElement;$('mTitle').textContent=title;$('mBody').innerHTML=html;$('modal').hidden=false;$('mClose').focus()}
+function closeModal(){$('modal').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$('mClose').onclick=closeModal;$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
+function openFormulas(t,pre){openModal((pre?pre+': ':'')+TOPICS[t],ftable(t)+`<div class="row" style="margin-top:12px;justify-content:space-between"><span class="mute">Барлығы ${TF[t].length} формула</span><button class="btn" id="mAll">Басқа тақырыптар</button></div>`);$('mAll').onclick=()=>openModal('Тақырыпты таңдаңыз',`<div class="tgrid">${TOPICS.map((x,i)=>`<button class="tbtn" data-t="${i}">${esc(x)}<small>${TF[i].length}</small></button>`).join('')}</div>`)||$('mBody').querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>openFormulas(+b.dataset.t,pre))}
+const CONSTS=[['g','10 м/с²'],['G','6,67·10⁻¹¹ Н·м²/кг²'],['N_A','6·10²³ моль⁻¹'],['R','8,31 Дж/(моль·К)'],['k (Больцман)','1,38·10⁻²³ Дж/К'],['k (Кулон)','9·10⁹ Н·м²/Кл²'],['ε₀','8,85·10⁻¹² Ф/м'],['e','1,6·10⁻¹⁹ Кл'],['m_e','9,1·10⁻³¹ кг'],['c','3·10⁸ м/с'],['h','6,63·10⁻³⁴ Дж·с'],['1 эВ','1,6·10⁻¹⁹ Дж'],['c (су)','4200 Дж/(кг·°C)']];
+function drawForm(){$('form').innerHTML=`<div class="card plain"><h2 style="margin-top:0">Формулалар тақырып бойынша</h2><p class="mute">Тақырыпты басыңыз, оның формулалары терезеде ашылады. Формуладағы әр әріп нені білдіретінін және өлшем бірлігін айта алатындай болуыңыз керек.</p><div class="tgrid">${TOPICS.map((x,i)=>`<button class="tbtn" data-t="${i}">${esc(x)}<small>${TF[i].length} формула</small></button>`).join('')}<button class="tbtn" id="fConst">Физикалық тұрақтылар<small>${CONSTS.length}</small></button></div></div>`;
+ $('form').querySelectorAll('.tbtn[data-t]').forEach(b=>b.onclick=()=>openFormulas(+b.dataset.t));
+ $('fConst').onclick=()=>openModal('Физикалық тұрақтылар',`<table class="ftab"><tbody>${CONSTS.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td></td></tr>`).join('')}</tbody></table>`)}
+
+/* ---- ФОРМУЛА ОЙЫНДАРЫ ---- */
+const GM={sel:new Set(store.get('fz-gtopics',[0,1,3])),mode:'f2n',st:null};
+const MODES=[['n2f','Формуласын тап','Атауы берілген — формуласын табыңыз'],['f2n','Атауын тап','Формула берілген — нені білдіреді?'],['unit','Өлшем бірлігі','Шаманың SI бірлігін табыңыз'],['pair','Жұптастыр','Формула мен атауын жұптаңыз (уақытқа)']];
+function gpool(){let p=[];GM.sel.forEach(t=>TF[t].forEach(x=>p.push({f:x[0],n:x[1],u:x[2],t})));return p}
+function drawGame(){
+ const el=$('game');const pool=gpool();
+ el.innerHTML=`<div class="card plain"><h2 style="margin-top:0">Формула ойындары</h2><p class="mute">Ойынға кіретін тақырыптарды таңдаңыз: біреуін, бірнешеуін немесе бәрін.</p>
+ <div class="row"><button class="btn" id="gAll">Барлығын таңдау</button><button class="btn" id="gNone">Тазалау</button><span class="mute">${GM.sel.size} тақырып · ${pool.length} формула</span></div>
+ <div class="chips">${TOPICS.map((x,i)=>`<button class="chip ${GM.sel.has(i)?'on':''}" data-t="${i}" aria-pressed="${GM.sel.has(i)}">${esc(x)}</button>`).join('')}</div>
+ <div class="gmodes">${MODES.map(([k,a,b])=>`<button class="gmode ${GM.mode===k?'on':''}" data-m="${k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn main" id="gGo" ${pool.length<4?'disabled':''}>Ойынды бастау</button>${pool.length<4?'<span class="mute">Кемінде 4 формула керек — тағы тақырып қосыңыз</span>':''}${(()=>{const b=store.get('fz-gbest',{})[GM.mode];return b!=null?`<span class="mute">Ең жақсы нәтиже: ${b}</span>`:''})()}</div></div><div id="gArea"></div>`;
+ el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;GM.sel.has(t)?GM.sel.delete(t):GM.sel.add(t);store.set('fz-gtopics',[...GM.sel]);drawGame()});
+ el.querySelectorAll('.gmode').forEach(b=>b.onclick=()=>{GM.mode=b.dataset.m;drawGame()});
+ $('gAll').onclick=()=>{TOPICS.forEach((_,i)=>GM.sel.add(i));store.set('fz-gtopics',[...GM.sel]);drawGame()};
+ $('gNone').onclick=()=>{GM.sel.clear();store.set('fz-gtopics',[]);drawGame()};
+ $('gGo').onclick=startGame;
+}
+function startGame(){const pool=gpool();if(GM.mode==='pair')return startPairs(pool);
+ let items=shuf(pool);if(GM.mode==='unit')items=items.filter(x=>x.u&&x.u!=='%');
+ const units=[...new Set(gpool().map(x=>x.u).filter(u=>u&&u!=='%'))];const allUnits=[...new Set(TF.flat().map(x=>x[2]).filter(u=>u&&u!=='%'))];
+ if(GM.mode==='unit'&&!items.length){$('gArea').innerHTML='<div class="card plain">Таңдалған тақырыптарда бірлігі бар формула жоқ. Басқа тақырып қосыңыз.</div>';return}
+ GM.st={items:items.slice(0,10),i:0,ok:0,streak:0,best:0,units,allUnits,pool,ans:null};nextRound();$('gArea').scrollIntoView({behavior:'smooth',block:'start'})}
+function nextRound(){const S=GM.st;const el=$('gArea');
+ if(S.i>=S.items.length){const res=`${S.ok}/${S.items.length}`;const best=store.get('fz-gbest',{});const prev=best[GM.mode];const pv=prev?+prev.split('/')[0]/+prev.split('/')[1]:-1;if(S.ok/S.items.length>pv){best[GM.mode]=res;store.set('fz-gbest',best)}
+  el.innerHTML=`<div class="card plain" style="text-align:center"><div class="mute">Нәтиже</div><div class="big">${res}</div><p>Ең ұзын дұрыс жауаптар тізбегі: <b>${S.best}</b></p><div class="row" style="justify-content:center"><button class="btn main" id="gAgain">Тағы ойнау</button></div></div>`;$('gAgain').onclick=startGame;return}
+ const it=S.items[S.i];let q,opts,ans;
+ const lhs=s=>s.split('=')[0].trim();const others=shuf(S.pool.filter(x=>x.f!==it.f&&x.n!==it.n&&!(lhs(x.f)===lhs(it.f)&&x.u===it.u)));const same=others.filter(x=>x.t===it.t),rest=others.filter(x=>x.t!==it.t);const dis=same.concat(rest);
+ if(GM.mode==='n2f'){q=`<p class="q">${esc(it.n)}</p><p class="mute">Осы шаманың (заңның) формуласы қайсы?</p>`;ans=it.f;opts=[ans];for(const d of dis){if(!opts.includes(d.f))opts.push(d.f);if(opts.length===4)break}}
+ else if(GM.mode==='f2n'){q=`<p class="q mono">${esc(it.f)}</p><p class="mute">Бұл формула нені өрнектейді?</p>`;ans=it.n;opts=[ans];for(const d of dis){if(!opts.includes(d.n))opts.push(d.n);if(opts.length===4)break}}
+ else{q=`<p class="q">${esc(it.n)}</p><p class="mute mono">${esc(it.f)}</p><p class="mute">Сол жақтағы шаманың SI жүйесіндегі өлшем бірлігі:</p>`;ans=it.u;opts=[ans].concat(shuf(S.units.filter(u=>u!==ans)).slice(0,3));if(opts.length<4)opts=opts.concat(shuf(S.allUnits.filter(u=>!opts.includes(u))).slice(0,4-opts.length))}
+ opts=shuf(opts);S.ans=ans;
+ el.innerHTML=`<div class="card"><div class="gstat"><span>Сұрақ <b>${S.i+1}/${S.items.length}</b></span><span>Дұрыс <b>${S.ok}</b></span><span>Тізбек <b>${S.streak}</b></span></div><div><span class="tag">${esc(TOPICS[it.t])}</span></div>${q}<div class="opts">${opts.map((o,k)=>`<button class="opt${GM.mode==='n2f'?' mono':''}" data-k="${k}"><b>${L[k]}</b><span>${esc(o)}</span></button>`).join('')}</div><div id="gFb"></div></div>`;
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.k];const ok=o===ans;if(ok){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
+  el.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(opts[k]===ans)x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+  $('gFb').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?'Дұрыс!':'Қате.'}</div><div class="sol">${esc(it.f)} — ${esc(it.n)}${it.u?' ['+esc(it.u)+']':''}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn main" id="gNext">${S.i+1<S.items.length?'Келесі →':'Нәтижені көру'}</button></div>`;
+  $('gNext').onclick=()=>{S.i++;nextRound()};$('gNext').focus()})}
+function startPairs(pool){const set=shuf(pool).filter((x,i,a)=>a.findIndex(y=>y.f===x.f||y.n===x.n)===i).slice(0,Math.min(6,pool.length));
+ const S={set,L:shuf(set.map((x,i)=>i)),R:shuf(set.map((x,i)=>i)),done:new Set(),sel:null,err:0,t0:Date.now()};GM.st=S;drawPairs();$('gArea').scrollIntoView({behavior:'smooth',block:'start'})}
+function drawPairs(){const S=GM.st,el=$('gArea');
+ if(S.done.size===S.set.length){const sec=Math.round((Date.now()-S.t0)/1000);const res=`${sec} с, ${S.err} қате`;const best=store.get('fz-gbest',{});const pb=best.pairScore;const sc=sec+S.err*5;if(pb==null||sc<pb){best.pairScore=sc;best.pair=res;store.set('fz-gbest',best)}
+  el.innerHTML=`<div class="card plain" style="text-align:center"><div class="mute">Барлық жұп табылды!</div><div class="big">${sec} с</div><p>Қателер: <b>${S.err}</b></p><div class="row" style="justify-content:center"><button class="btn main" id="gAgain">Тағы ойнау</button></div></div>`;$('gAgain').onclick=startGame;return}
+ const btn=(side,i)=>{const x=S.set[i];const done=S.done.has(i);const sel=S.sel&&S.sel.side===side&&S.sel.i===i;return `<button class="pc ${side==='l'?'mono':''} ${done?'done':''} ${sel?'sel':''}" data-s="${side}" data-i="${i}" ${done?'disabled':''}>${esc(side==='l'?x.f:x.n)}</button>`};
+ el.innerHTML=`<div class="card"><div class="gstat"><span>Табылды <b>${S.done.size}/${S.set.length}</b></span><span>Қате <b>${S.err}</b></span></div><p class="mute">Сол жақтан формуланы, оң жақтан оның атауын басыңыз.</p><div class="pairs"><div class="col">${S.L.map(i=>btn('l',i)).join('')}</div><div class="col">${S.R.map(i=>btn('r',i)).join('')}</div></div></div>`;
+ el.querySelectorAll('.pc:not([disabled])').forEach(b=>b.onclick=()=>{const side=b.dataset.s,i=+b.dataset.i;
+  if(!S.sel||S.sel.side===side){S.sel={side,i};drawPairs();return}
+  if(S.sel.i===i){S.done.add(i);S.sel=null;drawPairs()}else{S.err++;b.classList.add('err');const other=el.querySelector(`.pc[data-s="${S.sel.side}"][data-i="${S.sel.i}"]`);if(other)other.classList.add('err');S.sel=null;setTimeout(drawPairs,450)}})}
+
+/* ---- ӘДІС ЖӘНЕ НӘТИЖЕ ---- */
+function drawPlan(){
+ stats=store.get('fz-stats',{});const hist=store.get('fz-mocks',[]);
+ const rows=TOPICS.map((t,i)=>{const s=stats[i];const v=s&&s.n?Math.round(s.k/s.n*100):null;return {t,v,n:s?s.n:0}});
+ $('plan').innerHTML=`<div class="card plain"><h2 style="margin-top:0">Дайындық әдісі</h2>
+<ol class="steps">
+<li><b>Диагностика (1-апта).</b> «Сынақ ҰБТ» бөлімінен 40 тапсырмалық сынақ тапсырыңыз. Нәтижеден әлсіз тақырыптар көрінеді.</li>
+<li><b>Тақырыптық цикл (2–16-апталар).</b> Күн сайын бір тақырып: оқулықтан параграфты оқу (15–20 мин) → «Формулалар» бөлімін қайталау → «Жаттығу» бөлімінде осы тақырыптан 15–20 есеп. Алдымен өзіңіз шешіңіз, қиналсаңыз ғана кеңесті ашыңыз.</li>
+<li><b>Әлсіз тақырыптар.</b> Аптасына 2 рет «Менің әлсіз тақырыптарым» режимінде 20 есеп шығарыңыз. Сайт сіздің қателеріңізге қарап оларды өзі таңдайды.</li>
+<li><b>Аптасына 1 толық сынақ.</b> Сенбі не жексенбі күні 40 тапсырманы бір отырыста орындаңыз, сосын әр қатенің шешімін талдаңыз.</li>
+<li><b>Қателер дәптері.</b> Әр қатені дәптерге жазыңыз: «неге қате кетті: формуланы білмедім / бірлікті ауыстырмадым / шартты дұрыс оқымадым». Ең жиі кездесетін қате — км/сағ, см, мкФ сияқты бірліктерді SI-ге ауыстырмау.</li>
+<li><b>Соңғы 4 апта.</b> Аптасына 2–3 толық сынақ және testcenter.kz сайтындағы ресми сынақ тесттері.</li>
+</ol>
+<p class="mute">Тақырыптар ҰБТ спецификациясының бөлімдеріне сай: механика, жылу физикасы, электродинамика, тербелістер мен толқындар, оптика, салыстырмалылық теориясы, кванттық, атом және ядро физикасы, нанотехнология, космология. Сынақта 50 нұсқа бар. Тапсырмалардың шамамен 50%-ы базалық, 30%-ы орта, 20%-ы жоғары деңгейде.</p></div>
+<div class="card plain"><h2 style="margin-top:0">Тақырыптар бойынша нәтижем</h2>${rows.some(r=>r.n)?'':'<p class="mute">Әзірге дерек жоқ. Бірнеше есеп шығарғаннан кейін осы жерде әр тақырыптағы дұрыс жауап пайызы шығады.</p>'}
+<div class="bars">${rows.map(r=>`<div class="bar"><div>${esc(r.t)}<div class="tr"><i style="width:${r.v||0}%"></i></div></div><div class="v">${r.v===null?'—':r.v+'%'}</div></div>`).join('')}</div>
+${hist.length?`<h2>Сынақтар тарихы</h2><div class="bars">${hist.slice(-10).map(h=>`<div class="bar"><div>${esc(h.d)}${h.v?' · '+h.v+'-нұсқа':''}<div class="tr"><i style="width:${Math.round(h.p/h.mx*100)}%"></i></div></div><div class="v">${h.p}/${h.mx}</div></div>`).join('')}</div>`:''}
+<div class="row" style="margin-top:14px"><button class="btn" id="rst">Нәтижелерді тазалау</button></div></div>`;
+ $('rst').onclick=()=>{stats={};store.set('fz-stats',{});store.set('fz-mocks',[]);drawPlan()};
+}
+
+/* ---- қойындылар ---- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['prac','mock','form','game','plan','real','mist','adm'].forEach(id=>$(id).hidden=id!==b.dataset.t);if(b.dataset.t==='mist'&&window.fzReal)fzReal.mist();if(b.dataset.t==='game')drawGame();if(b.dataset.t==='plan')drawPlan();if(b.dataset.t==='mock')drawMock()});
+drawForm();nextPrac();
+
+}
+</script>
+<script src="real.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
