@@ -173,6 +173,7 @@ body.locked{overflow:hidden}
 .gstat{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
 .gstat b{color:var(--ink)}
 </style>
+<link rel="stylesheet" href="skin.css?v=20261207">
 </head>
 <body>
 <div id="intro" role="presentation"><div class="stage"><div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#f0f1f6" stroke-width="3"/><circle id="iArc" cx="100" cy="100" r="88" fill="none" stroke="#2f5bff" stroke-width="3" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="552.9" transform="rotate(-90 100 100)"/></svg></div><div class="num"><b id="iNum">0</b><small>/ 50 балл</small></div><div class="cap"><h2 id="iTitle">physics50/50</h2><p id="iSub">Мақсат — 50 балл. Бастайық!</p></div></div><div class="skip">Өткізу үшін экранды басыңыз</div></div>
@@ -1020,14 +1021,16 @@ ${hist.length?`<h2>Сынақтар тарихы</h2><div class="bars">${hist.sl
 }
 
 /* ---- қойындылар ---- */
+window.fzTopics=TOPICS;
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
  ['prac','mock','form','game','plan','real','mist','adm'].forEach(id=>$(id).hidden=id!==b.dataset.t);if(b.dataset.t==='mist'&&window.fzReal)fzReal.mist();if(b.dataset.t==='game')drawGame();if(b.dataset.t==='plan')drawPlan();if(b.dataset.t==='mock')drawMock()});
 drawForm();nextPrac();
 
 }
 </script>
-<script src="config.js?v=20261206"></script>
-<script src="real.js?v=20261206"></script>
-<script src="app.js?v=20261206"></script>
+<script src="config.js?v=20261207"></script>
+<script src="real.js?v=20261207"></script>
+<script src="app.js?v=20261207"></script>
+<script src="skin.js?v=20261207"></script>
 </body>
 </html>

@@ -49,11 +49,11 @@ function mount(box){
  box.innerHTML='<div class="card plain"><h2 style="margin-top:0">Нағыз ҰБТ нұсқалары</h2><p class="mute">Жүктеліп жатыр…</p></div>';
  load().then(()=>{
   const best=st.get('fz-real-best',{}),prog=st.get('fz-real-run',null);
-  const can=id=>window.fzAccess?window.fzAccess(id):true;const groups={};DATA.sets.filter(s=>can(s.id)).forEach(s=>{(groups[s.g]=groups[s.g]||[]).push(s)});
+  const can=id=>window.fzAccess?window.fzAccess(id):true;const groups={};DATA.sets.forEach(s=>{(groups[s.g]=groups[s.g]||[]).push(s)});
   box.innerHTML=`<div class="card plain"><h2 style="margin-top:0">Нағыз ҰБТ нұсқалары</h2>
 <p>Нағыз ҰБТ/ҰТО нұсқалары. Тапсырма түпнұсқадағыдай сурет болып көрсетіледі, сіз тек әріпті таңдайсыз. Соңында балл шығады, әр есептің толық шешімі көрсетіледі, ал қате шыққан есептер «Қателерім» папкасына өзі жиналады.</p>
 ${prog&&setById(prog.id)?`<div class="rconf"><b>Аяқталмаған сынақ:</b> ${esc(setById(prog.id).title)} (${prog.resp.filter((v,i)=>done(setById(prog.id).items[i],v)).length}/${setById(prog.id).items.length} жауап) <div class="row" style="margin-top:8px"><button class="btn main" id="rCont">Жалғастыру</button><button class="btn" id="rDrop">Тастап кету</button></div></div>`:''}
-${Object.entries(groups).map(([g,ss])=>`<h2 style="font-size:18px">${esc(g)}</h2><div class="rgrid">${ss.map(s=>{const b=best[s.id];const mx=s.items.reduce((a,it)=>a+maxPts(it),0);return `<div class="rset"><h3>${esc(s.title)}</h3><div class="mute">${s.sub?esc(s.sub)+' · ':''}${s.items.length} тапсырма · ең көбі ${mx} балл</div>${b?`<div>Ең жақсы нәтиже: <b>${b.p}/${b.mx}</b> <span class="mute">(${b.n} рет тапсырдыңыз)</span></div>`:'<div class="mute">Әлі тапсырылмаған</div>'}<div class="row"><button class="btn main" data-go="${esc(s.id)}">Бастау</button></div></div>`}).join('')}</div>`).join('')}
+${Object.entries(groups).map(([g,ss])=>`<h2 style="font-size:18px">${esc(g)}</h2><div class="rgrid">${ss.map(s=>{const b=best[s.id];const lk=!can(s.id);const mx=s.items.reduce((a,it)=>a+maxPts(it),0);return `<div class="rset${lk?' lock':''}"><div class="rtop"><span class="ricon">Физ</span><span class="rbadge${lk?'':' open'}">${lk?'Жабық':'Ашық'}</span></div><h3>${esc(s.title)}</h3><div class="mute">${s.sub?esc(s.sub)+' · ':''}${s.items.length} сұрақ · ${mx} балл</div>${b?`<div class="rbest">Ең жақсы: <b>${b.p}/${b.mx}</b> <span class="mute">· ${b.n} рет</span></div>`:'<div class="rbest mute">Әлі тапсырылмаған</div>'}${lk?'':`<div class="row"><button class="btn main go" data-go="${esc(s.id)}">▶ Бастау</button></div>`}</div>`}).join('')}</div>`).join('')}
 </div><h2>Құрастырылған сынақ</h2>`;
   box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
   const c=$('rCont');if(c)c.onclick=()=>{R=prog;R.t0=Date.now()-(prog.el||0);open()};
@@ -199,5 +199,5 @@ function mistRO(el,list){
   fill(el);
  });
 }
-window.fzReal={mount,mist,addGen,resume,mistRO,load,setById:id=>DATA&&setById(id),sets:()=>DATA?DATA.sets:[],total:id=>{const s=setById(id);return s?s.items.reduce((a,it)=>a+maxPts(it),0):0},done,refresh:()=>{if(!$('mist').hidden)mist()}};
+window.fzReal={start,can:id=>window.fzAccess?window.fzAccess(id):true,mount,mist,addGen,resume,mistRO,load,setById:id=>DATA&&setById(id),sets:()=>DATA?DATA.sets:[],total:id=>{const s=setById(id);return s?s.items.reduce((a,it)=>a+maxPts(it),0):0},done,refresh:()=>{if(!$('mist').hidden)mist()}};
 })();
