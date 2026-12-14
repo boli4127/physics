@@ -268,7 +268,77 @@ button.skMore:hover{color:var(--ink)}
  #skNav{padding:16px 0}#skNav button{padding:5px 0;gap:3px}.skIb{height:28px}
  #skOut .skIb{width:36px;height:36px}
 }
-@media (min-width:701px) and (max-height:700px){
- #skNav .skLb{display:none}#skNav button{padding:6px 0}#skOut .skLb{display:none}
+@media (min-width:701px) and (max-height:760px){
+ #side{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-top:8px}#side::-webkit-scrollbar{display:none}
+ .skLogo{display:none}
+ #skNav{overflow:visible;flex:none;padding:22px 0 18px}
+ #skNav button{padding:4px 0;gap:3px}.skIb{height:26px}
+ .skSp{min-height:6px}
 }
 @media (prefers-reduced-motion:reduce){.skLogo .ski{animation:none}.skBtn,.rset{transition:none}}
+
+/* ===== v6.1: ықшам режим — бір бетке көбірек ақпарат ===== */
+#skFrame{margin:10px;padding:10px;border-radius:24px;min-height:calc(100vh - 20px)}
+#side{top:20px;width:80px;height:calc(100vh - 40px);border-radius:18px;padding:12px 0 10px}
+.skLogo{width:44px;height:44px;border-radius:14px}.skLogo .ski{width:24px;height:24px}
+#skNav{padding:16px 0}
+#skNav button,#skOut{padding:5px 0;gap:3px;font-size:10px}
+.skIb{width:36px;height:28px;border-radius:9px}.skIb .ski{width:18px;height:18px}
+#skNav button.on{margin-left:10px;width:calc(100% - 10px);border-radius:16px 0 0 16px;padding-right:10px}
+#skNav button.on::before{top:-16px;width:16px;height:16px;background:radial-gradient(circle at 0 0,transparent 15.5px,#fff 16px)}
+#skNav button.on::after{bottom:-16px;width:16px;height:16px;background:radial-gradient(circle at 0 100%,transparent 15.5px,#fff 16px)}
+#skOut .skIb{width:34px;height:34px;border-radius:10px}
+#skMain{padding:2px 8px 16px 22px}
+#skTop{min-height:46px;margin-bottom:12px;gap:10px}
+#skTitle{font-size:24px!important}
+#skDate{font-size:12.5px;margin-top:4px}
+.skBrand{height:38px;padding:0 12px;border-radius:11px;font-size:13.5px}
+.skAv{width:38px;height:38px;border-radius:11px;font-size:13px}
+.skWho b{font-size:13.5px}.skWho small{font-size:11.5px}
+.skC{border-radius:20px;padding:16px 18px}
+.skH3{font-size:15.5px}
+.skBento{gap:12px}
+.skHero{padding:22px 24px;min-height:0;gap:18px}
+.skHero::after{border-radius:20px}
+.skKick{height:26px;font-size:12px;padding:0 10px}
+.skHero h2{font-size:30px!important;margin:12px 0 8px!important}
+.skHero p{font-size:14px}
+.skAct{padding-top:14px;gap:8px}
+.skBtn{height:42px;font-size:14px;border-radius:12px;padding:0 8px 0 18px}
+.skBtn.l{padding:0 16px}
+.skAr{width:26px;height:26px;border-radius:8px}
+.skRing{width:170px}.skRing svg{width:160px;height:160px}.skRc b{font-size:36px}.skRc b small{font-size:19px}.skRc span{font-size:11px}
+.skBest{font-size:11px;padding:5px 9px;border-radius:10px}
+.skGoal{padding:20px}
+.skBig{margin:14px 0 10px}.skBig b{font-size:48px}
+.skSeg i{height:6px}
+.skTodo{margin:12px 0 14px}.skTodo button{padding:9px 0;font-size:13.5px}
+.skCb{width:20px;height:20px;border-radius:6px}
+.skStats{gap:12px}
+.skStats .skC{padding:14px 16px;min-height:112px}
+.skIc{width:26px;height:26px;border-radius:8px}.skIc .ski{width:14px;height:14px}
+.skLb2{font-size:12.5px}
+.skV{font-size:30px;padding-top:10px}.skV small{font-size:15px}
+.skFt{margin-top:6px;min-height:22px}
+.skTile{width:38px;height:38px;border-radius:12px}.skTile .ski{width:18px;height:18px}
+.skRow2{padding:9px 0;gap:12px}
+.skNm b{font-size:13.5px}.skNm>span{font-size:12px}
+.skGo{width:30px;height:30px;border-radius:9px}
+.skTot{margin-top:8px}.skTot b{font-size:22px}
+.skBars2{min-height:120px;margin-top:30px;gap:7px}
+.skBars2 i{border-radius:7px}
+.skGw{margin-top:10px;padding:6px;border-radius:14px}
+.skGw .gsv{max-height:150px}
+.skQ{font-size:13px;margin:10px 0 8px}
+.skAns{gap:6px}.skAns button{min-height:36px;font-size:13px;border-radius:10px}
+.skRes{padding:16px 18px 6px}.skIt{padding:9px 0;gap:12px}.skSc{font-size:20px}
+.rgrid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.rset{padding:14px!important;border-radius:18px!important;gap:4px}
+.rset h3{font-size:17px!important;margin-top:6px!important}
+.ricon{width:38px;height:38px;border-radius:11px;font-size:12px}
+.rset .rbest,.rset .rmeta,.rset .rsub{font-size:12.5px!important}
+@media (max-width:900px){#side{width:76px}#skMain{padding:2px 2px 16px 16px}}
+@media (min-width:701px) and (max-height:760px){#skNav{padding:18px 0 14px}#skNav button{padding:3px 0}.skIb{height:24px}}
+@media (max-width:700px){#skFrame{margin:0;padding:0;border-radius:0}#side{width:auto;height:60px;top:auto;border-radius:18px}#skMain{padding:10px 10px 84px}#skNav button,#skOut{min-width:60px}#skNav button.on{margin:0;width:auto;padding:5px 4px;border-radius:12px}}
+
+.skGoal .skTodo{flex:1;justify-content:space-evenly;display:flex}
