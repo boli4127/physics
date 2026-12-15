@@ -342,3 +342,50 @@ button.skMore:hover{color:var(--ink)}
 @media (max-width:700px){#skFrame{margin:0;padding:0;border-radius:0}#side{width:auto;height:60px;top:auto;border-radius:18px}#skMain{padding:10px 10px 84px}#skNav button,#skOut{min-width:60px}#skNav button.on{margin:0;width:auto;padding:5px 4px;border-radius:12px}}
 
 .skGoal .skTodo{flex:1;justify-content:space-evenly;display:flex}
+
+/* ===== v6.2: телефон — мәзір жоғарыда (Safari төменгі панелімен қабаттаспайды) ===== */
+@media (max-width:700px){
+ body.sk{background:#fff!important}
+ #skFrame{display:block;margin:0;padding:0;border-radius:0;min-height:100vh;box-shadow:none}
+ #side{position:sticky;top:0;left:0;right:0;bottom:auto;z-index:45;width:100%;height:auto;max-height:none;flex-direction:row;align-items:center;padding:6px 6px;border-radius:0 0 18px 18px;overflow:visible}
+ #skNav{flex-direction:row;padding:0;gap:2px;overflow-x:auto;overflow-y:hidden;flex:1;height:auto;scroll-snap-type:x proximity}
+ #skNav button,#skOut{flex:none;width:auto;min-width:62px;padding:5px 4px 4px;gap:2px;font-size:10px;scroll-snap-align:center}
+ #skNav button.on{margin:0;width:auto;min-width:62px;padding:5px 4px 4px;border-radius:12px;background:#fff}
+ #skNav button.on::before,#skNav button.on::after{display:none}
+ #skNav .bd{top:0;left:calc(50% + 6px)}
+ #skOut{border-left:1px solid #26272e;border-radius:0;min-width:56px}#skOut .skIb{width:32px;height:26px;border:0}
+ .skIb{height:26px}
+ #skMain{padding:12px 12px 28px}
+ #skTop{min-height:0;margin-bottom:10px}
+ #skTitle{font-size:22px!important}
+ #skDate{font-size:12px;margin-top:3px}
+ .skAv{width:34px;height:34px;font-size:12px}
+ /* басты бет — ықшам */
+ .skBento{gap:10px}
+ .skHero{padding:16px;gap:0;flex-direction:column}
+ .skRing{display:none}
+ .skKick{height:24px;font-size:11.5px}
+ .skHero h2{font-size:22px!important;margin:10px 0 6px!important}
+ .skHero p{font-size:13px}
+ .skAct{padding-top:12px}.skBtn{height:40px;font-size:13.5px}.skBtn.l{padding:0 14px}
+ .skStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .skStats .skC{padding:12px;min-height:96px;border-radius:16px}
+ .skLb2{font-size:11.5px;gap:6px;white-space:nowrap}.skIc{width:22px;height:22px}
+ .skV{font-size:24px;padding-top:6px}.skFt{font-size:11.5px}.skSpark{width:48px}
+ .skC{padding:14px;border-radius:18px}
+ .skGoal{padding:16px}.skBig b{font-size:40px}.skBig{margin:10px 0 8px}
+ .skTodo button{padding:8px 0;font-size:13px}
+ .skBars2{min-height:100px}
+ .skPb{width:70px}.skRow2{gap:10px}
+ /* есеп беттері */
+ .card{padding:14px!important;border-radius:16px!important}
+ .q{font-size:15.5px!important}
+ .opt{padding:8px 10px!important;font-size:14px}
+ .opts{grid-template-columns:1fr!important}
+ #sk_graf .chips,#sk_olymp .chips,#prac .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ #sk_graf .chips::-webkit-scrollbar,#sk_olymp .chips::-webkit-scrollbar{display:none}
+ .chip{flex:none}
+ .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rset{padding:12px!important}.rset h3{font-size:16px!important}
+ .gsv:not(.mini){max-height:240px}
+}
