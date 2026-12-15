@@ -389,3 +389,25 @@ button.skMore:hover{color:var(--ink)}
  .rset{padding:12px!important}.rset h3{font-size:16px!important}
  .gsv:not(.mini){max-height:240px}
 }
+
+/* v6.4 — Күрделі олимпиада бөлімі */
+.hdIntro p{margin:6px 0 10px;color:#4a5568;font-size:14px;line-height:1.5}
+.hdProg{height:8px;border-radius:8px;background:#eef0f4;overflow:hidden;margin-bottom:6px}
+.hdProg span{display:block;height:100%;background:#111827;border-radius:8px}
+.hdIntro small,.hdCard small{color:#6b7280;font-size:12.5px}
+.hdGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.hdCard{text-align:left;display:flex;flex-direction:column;gap:6px;cursor:pointer;border:1px solid #e5e7eb;font:inherit;color:inherit;transition:transform .12s,box-shadow .12s}
+.hdCard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(17,24,39,.08)}
+.hdCard b{font-size:15.5px}
+.hdCard .tag{align-self:flex-start}
+.hdKey{margin-top:10px;background:#f6f7f9;border-radius:12px;padding:8px 12px}
+.hdKey summary{cursor:pointer;font-weight:700;font-size:14px}
+.hdKey p{margin:8px 0 2px;font-size:14px;line-height:1.5}
+.hdPart{margin-top:10px}
+.hdPart .opt span{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13.5px}
+@media (max-width:700px){.hdGrid{grid-template-columns:1fr}.hdPart .opt span{font-size:12.5px}}
+.hdTags{display:flex;gap:6px;flex-wrap:wrap}
+.hdFilt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+.hdSel{font:inherit;font-size:14px;padding:9px 12px;border-radius:12px;border:1px solid #d9dde4;background:#fff;color:#111827;max-width:100%}
+.hdCnt{margin:4px 0 8px;color:#6b7280;font-size:13px}
+@media (max-width:700px){.hdSel{width:100%}}

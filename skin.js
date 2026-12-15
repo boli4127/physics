@@ -25,6 +25,7 @@ chev:'<path d="M9 6l6 6-6 6"/>',
 check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
 play:'<path d="M8 5v14l11-7z"/>',
+flame:'<path d="M12 21c-4 0-6.5-2.6-6.5-6 0-3.6 3-5.6 3.6-9 2 1.3 3 3 3.2 4.6C13.5 9.4 14.3 8 14.6 6c2.4 2 3.9 5 3.9 8.2C18.5 18.2 16 21 12 21z"/><path d="M12 21c-1.7 0-2.8-1.1-2.8-2.7 0-1.7 1.4-2.6 2.8-4.3 1.4 1.7 2.8 2.6 2.8 4.3 0 1.6-1.1 2.7-2.8 2.7z"/>',
 atom:'<circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>'
 };
 const spr=document.createElementNS('http://www.w3.org/2000/svg','svg');spr.setAttribute('width','0');spr.setAttribute('height','0');spr.style.position='absolute';spr.setAttribute('aria-hidden','true');
@@ -32,8 +33,8 @@ spr.innerHTML=Object.entries(ICONS).map(([k,v])=>`<symbol id="ski-${k}" viewBox=
 document.body.insertBefore(spr,document.body.firstChild);
 const I=n=>`<svg class="ski" aria-hidden="true"><use href="#ski-${n}"/></svg>`;
 
-const NAV=[['home','home','Басты'],['prac','pen','Жаттығу'],['mock','test','ҰБТ'],['mist','x','Қателер'],['form','fx','Формула'],['game','target','Ойындар'],['graf','graph','Графиктер'],['olymp','trophy','Олимпиада'],['res','bars','Нәтиже'],['plan','book','Әдіс'],['adm','gear','Басқару']];
-const TITLE={home:'Басты бет',prac:'Жаттығу',mock:'Сынақ ҰБТ',real:'Сынақ ҰБТ',mist:'Қателерім',form:'Формулалар',game:'Формула ойындары',graf:'Графиктер',olymp:'Олимпиада',res:'Нәтижелерім',plan:'Әдіс және нәтиже',adm:'Басқару'};
+const NAV=[['home','home','Басты'],['prac','pen','Жаттығу'],['mock','test','ҰБТ'],['mist','x','Қателер'],['form','fx','Формула'],['game','target','Ойындар'],['graf','graph','Графиктер'],['olymp','trophy','Олимпиада'],['hard','flame','Күрделі'],['res','bars','Нәтиже'],['plan','book','Әдіс'],['adm','gear','Басқару']];
+const TITLE={home:'Басты бет',prac:'Жаттығу',mock:'Сынақ ҰБТ',real:'Сынақ ҰБТ',mist:'Қателерім',form:'Формулалар',game:'Формула ойындары',graf:'Графиктер',olymp:'Олимпиада',hard:'Күрделі олимпиада есептері',res:'Нәтижелерім',plan:'Әдіс және нәтиже',adm:'Басқару'};
 const DAYS=['Жексенбі','Дүйсенбі','Сейсенбі','Сәрсенбі','Бейсенбі','Жұма','Сенбі'];
 const MON=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
 let CUR='home';
@@ -53,7 +54,7 @@ fr.innerHTML=`<aside id="side" aria-label="Мәзір">
 const main=document.querySelector('main');
 document.body.insertBefore(fr,main);
 const sm=$('skMain');sm.appendChild($('resumeBar'));sm.appendChild(main);
-const CUST=['home','res','graf','olymp'];
+const CUST=['home','res','graf','olymp','hard'];
 CUST.slice().reverse().forEach(id=>{const s=document.createElement('section');s.id='sk_'+id;s.hidden=true;main.insertBefore(s,main.firstChild)});
 (function(){const d=new Date();$('skDate').textContent=`${DAYS[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`})();
 
@@ -63,7 +64,7 @@ function mark(p){CUR=p;$('skTitle').textContent=TITLE[p]||'';document.body.datas
 function go(p){
  if(CUST.includes(p)){ORIG.forEach(id=>{const e=$(id);if(e)e.hidden=true});document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('on'));
   CUST.forEach(c=>$('sk_'+c).hidden=c!==p);mark(p);
-  if(p==='home')drawHome();else if(p==='res')drawRes();else if(p==='graf'&&window.fzGraf)fzGraf.draw($('sk_graf'));else if(p==='olymp'&&window.fzOlymp)fzOlymp.draw($('sk_olymp'));
+  if(p==='home')drawHome();else if(p==='res')drawRes();else if(p==='graf'&&window.fzGraf)fzGraf.draw($('sk_graf'));else if(p==='olymp'&&window.fzOlymp)fzOlymp.draw($('sk_olymp'));else if(p==='hard'&&window.fzHard)fzHard.draw($('sk_hard'));
   window.scrollTo(0,0);return}
  const b=document.querySelector(`#tabs button[data-t="${p}"]`);if(b)b.click();window.scrollTo(0,0);
 }
