@@ -173,6 +173,23 @@ body.locked{overflow:hidden}
 .pc.err{border-color:var(--bad);background:var(--badbg)}
 .gstat{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
 .gstat b{color:var(--ink)}
+input[type=search]{font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);min-height:44px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.tiles div{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:2px}.tiles b{font:800 26px Montserrat,sans-serif}.tiles span{color:var(--mute);font-size:14px}
+.topm{border-bottom:1px solid var(--line)}.tmb{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:none;border:0;font:inherit;font-size:15px;color:var(--ink);padding:10px 2px;cursor:pointer;min-height:44px}
+.tmv{padding:0 2px 12px}.pill{flex:none;background:var(--badbg);color:var(--bad);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.lead{margin:8px 0 0;padding-left:22px}.lead li{padding:6px 0;border-bottom:1px solid var(--line)}.lead li span{display:inline-block;min-width:60%}.lead li b{float:right}
+.vgrid{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.vc{display:inline-grid;place-items:center;width:44px;border:1px solid var(--line);border-radius:8px;font-size:11px;color:var(--mute);padding:3px 0}.vc b{font-size:14px;color:var(--ink)}
+.vc.hi,.mt td.hi{background:#e3f7ee}.vc.mid,.mt td.mid{background:#fff4d6}.vc.lo,.mt td.lo{background:#fde5e2}
+.mtx{overflow:auto;max-height:70vh}.mt th,.mt td{padding:7px 6px;font-size:13px}.mt .sticky{position:sticky;left:0;background:var(--paper);z-index:1;white-space:nowrap;min-width:130px}.mt thead th{position:sticky;top:0;background:var(--paper);z-index:2}.mt thead th.sticky{z-index:3}
+#notice{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff8e1;border:1.5px solid #ffd666;border-radius:14px;padding:10px 12px;margin:10px 0}#notice b{display:block;font-size:13px;color:#8a5a00}#notice span{white-space:pre-line}#notice .btn{flex:none;min-width:44px}
+.fch{border:1.5px solid var(--line);border-radius:14px;margin-top:10px;background:var(--paper)}
+.fch summary{cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:8px;align-items:center;list-style:none}
+.fch summary::-webkit-details-marker{display:none}
+.fch summary small{color:var(--mute);font-size:13px}
+.fch[open] summary{border-bottom:1px solid var(--line)}
+.fch .ftab{margin:0 0 6px}
+.fch .ftab td{padding-left:12px;padding-right:12px}
 </style>
 <link rel="stylesheet" href="skin.css?v=20261223">
 <link rel="stylesheet" href="theme.css?v=20261223">
@@ -835,6 +852,7 @@ Object.keys(TF_ADD).forEach(i=>TF_ADD[i].forEach(x=>{if(!TF[i].some(y=>y[0]===x[
 if(typeof module!=='undefined')module.exports.TF=TF;
 
 </script>
+<script src="formulas.js?v=20261217"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -974,9 +992,25 @@ function closeModal(){$('modal').hidden=true;if(lastFocus&&lastFocus.focus)lastF
 $('mClose').onclick=closeModal;$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
 function openFormulas(t,pre){openModal((pre?pre+': ':'')+TOPICS[t],ftable(t)+`<div class="row" style="margin-top:12px;justify-content:space-between"><span class="mute">Барлығы ${TF[t].length} формула</span><button class="btn" id="mAll">Басқа тақырыптар</button></div>`);$('mAll').onclick=()=>openModal('Тақырыпты таңдаңыз',`<div class="tgrid">${TOPICS.map((x,i)=>`<button class="tbtn" data-t="${i}">${esc(x)}<small>${TF[i].length}</small></button>`).join('')}</div>`)||$('mBody').querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>openFormulas(+b.dataset.t,pre))}
 const CONSTS=[['g','10 м/с²'],['G','6,67·10⁻¹¹ Н·м²/кг²'],['N_A','6·10²³ моль⁻¹'],['R','8,31 Дж/(моль·К)'],['k (Больцман)','1,38·10⁻²³ Дж/К'],['k (Кулон)','9·10⁹ Н·м²/Кл²'],['ε₀','8,85·10⁻¹² Ф/м'],['e','1,6·10⁻¹⁹ Кл'],['m_e','9,1·10⁻³¹ кг'],['c','3·10⁸ м/с'],['h','6,63·10⁻³⁴ Дж·с'],['1 эВ','1,6·10⁻¹⁹ Дж'],['c (су)','4200 Дж/(кг·°C)']];
-function drawForm(){$('form').innerHTML=`<div class="card plain"><h2 style="margin-top:0">Формулалар тақырып бойынша</h2><p class="mute">Тақырыпты басыңыз, оның формулалары терезеде ашылады. Формуладағы әр әріп нені білдіретінін және өлшем бірлігін айта алатындай болуыңыз керек.</p><div class="tgrid">${TOPICS.map((x,i)=>`<button class="tbtn" data-t="${i}">${esc(x)}<small>${TF[i].length} формула</small></button>`).join('')}<button class="tbtn" id="fConst">Физикалық тұрақтылар<small>${CONSTS.length}</small></button></div></div>`;
+let FMODE=store.get('fz-fmode','g'),FGR=store.get('fz-fgr',7);
+function frow([f,n,u]){return `<tr><td>${esc(f)}</td><td>${esc(n)}</td><td>${u?'['+esc(u)+']':''}</td></tr>`}
+function drawForm(){
+ const tot=FB.reduce((a,g)=>a+g.ch.reduce((b,c)=>b+c[1].length,0),0);
+ let body='';
+ if(FMODE==='g'){const G=FB.find(x=>x.g===FGR)||FB[0];
+  body=`<div class="chips" style="margin-top:12px">${FB.map(x=>`<button class="chip ${x.g===G.g?'on':''}" data-gr="${x.g}">${x.g}-сынып <small>(${x.ch.reduce((b,c)=>b+c[1].length,0)})</small></button>`).join('')}</div>`+
+  G.ch.map(([nm,fs],i)=>`<details class="fch" ${i===0?'open':''}><summary><b>${esc(nm)}</b><small>${fs.length} формула</small></summary><table class="ftab"><tbody>${fs.map(frow).join('')}</tbody></table></details>`).join('')}
+ else if(FMODE==='t')body=`<div class="tgrid">${TOPICS.map((x,i)=>`<button class="tbtn" data-t="${i}">${esc(x)}<small>${TF[i].length} формула</small></button>`).join('')}<button class="tbtn" id="fConst">Физикалық тұрақтылар<small>${CONSTS.length}</small></button></div>`;
+ $('form').innerHTML=`<div class="card plain"><h2 style="margin-top:0">Формулалар</h2><p class="mute">7–11 сынып физика оқулықтарындағы барлық негізгі формулалар (${tot}): сынып пен тарау бойынша немесе ҰБТ тақырыптары бойынша. Формуладағы әр әріп нені білдіретінін және өлшем бірлігін айта алатындай болыңыз.</p>
+<div class="row"><div class="seg"><button class="${FMODE==='g'?'on':''}" data-fm="g">Сынып бойынша</button><button class="${FMODE==='t'?'on':''}" data-fm="t">ҰБТ тақырыптары</button></div><input id="fSearch" type="search" placeholder="Формуланы іздеу: мысалы, Архимед, ПӘК, линза" style="flex:1 1 220px" aria-label="Формуланы іздеу"></div><div id="fRes"></div><div id="fBody">${body}</div></div>`;
+ $('form').querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{FMODE=b.dataset.fm;store.set('fz-fmode',FMODE);drawForm()});
+ $('form').querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{FGR=+b.dataset.gr;store.set('fz-fgr',FGR);drawForm()});
  $('form').querySelectorAll('.tbtn[data-t]').forEach(b=>b.onclick=()=>openFormulas(+b.dataset.t));
- $('fConst').onclick=()=>openModal('Физикалық тұрақтылар',`<table class="ftab"><tbody>${CONSTS.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td></td></tr>`).join('')}</tbody></table>`)}
+ const fc=$('fConst');if(fc)fc.onclick=()=>openModal('Физикалық тұрақтылар',`<table class="ftab"><tbody>${CONSTS.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td></td></tr>`).join('')}</tbody></table>`);
+ $('fSearch').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(q.length<2){$('fRes').innerHTML='';$('fBody').hidden=false;return}
+  const res=[];FB.forEach(g=>g.ch.forEach(([nm,fs])=>fs.forEach(f=>{if((f[0]+' '+f[1]+' '+nm).toLowerCase().includes(q))res.push([f,g.g+'-сынып · '+nm])})));
+  $('fBody').hidden=true;$('fRes').innerHTML=res.length?`<p class="mute">Табылды: ${res.length}</p><table class="ftab"><tbody>${res.slice(0,80).map(([f,w])=>`<tr><td>${esc(f[0])}</td><td>${esc(f[1])}<br><small class="mute">${esc(w)}</small></td><td>${f[2]?'['+esc(f[2])+']':''}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">Ештеңе табылмады.</p>'}
+}
 
 /* ---- ФОРМУЛА ОЙЫНДАРЫ ---- */
 const GM={sel:new Set(store.get('fz-gtopics',[0,1,3])),mode:'f2n',st:null};
@@ -1056,8 +1090,8 @@ drawForm();nextPrac();
 }
 </script>
 <script src="config.js?v=20261223"></script>
-<script src="real.js?v=20261223"></script>
-<script src="app.js?v=20261223"></script>
+<script src="real.js?v=20261217"></script>
+<script src="app.js?v=20261217"></script>
 <script src="bank2.js?v=20261223"></script>
 <script src="bank3.js?v=20261223"></script>
 <script src="bank4.js?v=20261223"></script>
